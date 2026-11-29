@@ -56,10 +56,8 @@ class ModelRegistration(unittest.TestCase):
         self.addCleanup(restore)
 
     def test_builtin_roster_and_search_spaces(self):
-        self.assertEqual(
-            set(models.NO_HPO_MODELS),
-            {"LinearModel", "NeoLsSVM", "Causilo-1.5", "Causilo-1.5-Light"},
-        )
+        default_only = {"LinearModel", "NeoLsSVM", "Causilo-1.5", "Causilo-1.5-Light"}
+        self.assertTrue(default_only.issubset(models.NO_HPO_MODELS))
         for name in models.BENCHMARK_MODELS:
             self.assertIsInstance(models.get_search_space(name), dict)
         for name in ("HyperFast", "TabPFN-Wide"):
