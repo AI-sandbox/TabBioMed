@@ -33,6 +33,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kernels` | NeoLsSVM |
 | `xrfm` | xRFM, requiring Linux and CUDA |
+| `geneicl` | GeneICL |
 
 TabPFN-Wide uses a different TabPFN version. Install it in its own environment.
 
