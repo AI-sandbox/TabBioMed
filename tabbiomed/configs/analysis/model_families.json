@@ -25,11 +25,14 @@
     "RealMLP": "Neural networks",
     "TabM": "Neural networks",
     "TabPFNv2.5": "Foundation models",
+    "TabPFN-3.5": "Foundation models",
     "TabPFN-Wide": "Foundation models",
     "RealTabPFNv2.5": "Foundation models",
     "TabICLv2": "Foundation models",
     "TabDPT": "Foundation models",
     "HyperFast": "Foundation models",
-    "iLTM": "Foundation models"
+    "iLTM": "Foundation models",
+    "Causilo-1.5": "Foundation models",
+    "Causilo-1.5-Light": "Foundation models"
   }
 }
