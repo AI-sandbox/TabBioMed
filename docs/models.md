@@ -80,3 +80,20 @@ environment's `--python` when preparing Slurm jobs. TabPFN-3.5 runs without HPO.
 It uses the pinned v3.5 checkpoint, the library's ensemble and preprocessing
 defaults, and the benchmark seed. The final fit uses the combined training and
 validation rows. Multi-output regression fits one regressor per target.
+
+### Kumo-Tabular
+
+Run `uv pip install -e ".[kumo]"` in a dedicated environment to install NVIDIA's
+`structured-data-models==0.3.0` from PyPI. Select `Kumo-Tabular-Small`,
+`Kumo-Tabular-Medium`, or `Kumo-Tabular` (Large, also accepted as
+`Kumo-Tabular-Large`). The three entries follow TabArena's Default settings with
+8, 8, and 16 ensemble members, respectively. Each member uses up to 200,000
+labeled rows from the combined training and validation partitions. Each run
+scores the official test partition. TabBioMed supplies its categorical column
+indices and Kumo fits the preprocessing recipe on the labeled context.
+
+The classifier and regressor checkpoints for each size come from
+`nvidia/Kumo-Tabular` at the v1.0.1 release commit `3c3e10bbdb590ace29e7026847f92db3c603096d`.
+Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
+autocast and caches the fitted context in host memory. Regression reports the
+mean of the predicted quantiles and fits a separate model for each target.
