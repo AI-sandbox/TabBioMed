@@ -77,3 +77,30 @@ class GeneICLValidation(unittest.TestCase):
         np.testing.assert_array_equal(y, [2, 0, 1])
         np.testing.assert_array_equal(x_query, query)
         self.assertFalse(model.uses_validation_during_fit())
+
+    def test_raw_intensities_are_log1p_transformed_by_the_support_decision(self):
+        args = SimpleNamespace(objective="classification", num_classes=2, use_gpu=False)
+        runner = SimpleNamespace(_prep=np.asarray, _decode=Mock(return_value=[[0.3, 0.7]]))
+        with (
+            patch.dict(
+                "sys.modules", {"geneicl": SimpleNamespace(Runner=Mock(return_value=runner))}
+            ),
+            patch(
+                "tabbiomed.models.model_definitions.geneicl.resolve_checkpoint",
+                return_value="classification.pt",
+            ),
+        ):
+            params = GeneICL.resolve_parameters({}, args)
+            for support, query, logged in (
+                ([[1.0, 300.0], [np.nan, 5.0]], [[4000.0, 0.0]], True),
+                ([[1.0, 13.0], [2.0, 5.0]], [[400.0, 0.0]], False),
+                ([[-1.0, 300.0], [2.0, 5.0]], [[4000.0, 0.0]], False),
+            ):
+                with self.subTest(support=support):
+                    model = GeneICL(params, args)
+                    model.fit(np.array(support), [0, 1])
+                    model.predict_proba(np.array(query))
+                    _, _, x, _, x_query, _ = runner._decode.call_args.args
+                    transform = np.log1p if logged else np.asarray
+                    np.testing.assert_allclose(x, transform(np.array(support, np.float32)))
+                    np.testing.assert_allclose(x_query, transform(np.array(query, np.float32)))

@@ -1,4 +1,4 @@
-"""GeneICL v1.1.0 with frozen seed-0 checkpoints and support-fitted PCA."""
+"""GeneICL v1.1.0 with frozen seed-0 checkpoints, support-fitted PCA and a raw-input log1p check."""
 
 import numpy as np
 import torch
@@ -18,6 +18,8 @@ _CHECKPOINTS = {
     "classification": "C20RFbal_s0.pt",
     "regression": "R20RFs20Yv_s0.pt",
 }
+# GeneICL expects log1p-CPM inputs; upstream ``GeneICL.fit`` warns above this maximum.
+_RAW_INPUT_MAX = 20.0
 
 
 def class_readouts(num_classes):
@@ -129,9 +131,27 @@ class GeneICL(BaseModel):
         """Store the labeled support set for in-context prediction."""
         return False
 
+    def _inputs(self, X):
+        """Apply the support-set log1p decision, then GeneICL's array layout."""
+        if self._log_input:
+            X = np.log1p(np.asarray(X, dtype=np.float32))
+        return self.model._prep(X)
+
     def fit(self, X, y, X_val=None, y_val=None):
-        """Store features and one target per support row."""
-        self._X = self.model._prep(X)
+        """Store features and one target per support row.
+
+        Support rows whose finite values exceed the upstream raw-count threshold and are
+        all nonnegative are treated as raw intensities: they and every query are log1p
+        transformed.
+        """
+        X = np.asarray(X)
+        finite = X[np.isfinite(X)]
+        self._log_input = bool(
+            finite.size and finite.max() > _RAW_INPUT_MAX and finite.min() >= 0
+        )
+        if self._log_input:
+            logger.info("GeneICL: support looks like raw intensities; applying log1p.")
+        self._X = self._inputs(X)
         y = np.asarray(y).reshape(len(X))
         if self._is_classification:
             self._classes, self._y = np.unique(y, return_inverse=True)
@@ -150,7 +170,7 @@ class GeneICL(BaseModel):
                 self._views,
                 self._X,
                 self._y,
-                self.model._prep(X),
+                self._inputs(X),
                 num_classes,
             )
         return self._align_class_probabilities(probabilities, self._classes)
@@ -159,7 +179,7 @@ class GeneICL(BaseModel):
         if self._is_classification or getattr(self, "_output_models_", None):
             return super().predict(X)
         self.predictions = self.model._reg(
-            self._views, self._X, self._y, self.model._prep(X)
+            self._views, self._X, self._y, self._inputs(X)
         )
         return self.predictions
 
