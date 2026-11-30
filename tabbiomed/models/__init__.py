@@ -147,6 +147,8 @@ _BUILTINS = [
     ("TabM", "tabm", "TabM", "tabm", ()),
     ("HyperFast", "hyperfast", "HyperFast", "hyperfast", ()),
     ("iLTM", "iltm", "iLTM", None, ()),
+    ("Causilo-1.5", "causilo", "Causilo", None, ("causilo",)),
+    ("Causilo-1.5-Light", "causilo", "CausiloLight", None, ("causilo-light",)),
 ]
 _CONFIG = Path(__file__).resolve().parents[1] / "configs/model_search_space"
 for _name, _module, _class, _config, _names in _BUILTINS:
@@ -155,9 +157,11 @@ for _name, _module, _class, _config, _names in _BUILTINS:
         f"tabbiomed.models.model_definitions.{_module}:{_class}",
         search_space=_CONFIG / f"{_config}.yaml" if _config is not None else {},
         aliases=_names,
-        requires_separate_env=_name == "TabPFN-Wide",
+        requires_separate_env=_name in {"TabPFN-Wide", "Causilo-1.5", "Causilo-1.5-Light"},
         tasks=TASKS[:2] if _name in ("HyperFast", "TabPFN-Wide") else TASKS,
-        hpo_enabled=_name not in ("LinearModel", "NeoLsSVM"),
+        hpo_enabled=_name not in (
+            "LinearModel", "NeoLsSVM", "Causilo-1.5", "Causilo-1.5-Light"
+        ),
         gpu=_name
         not in {
             "DecisionTree",

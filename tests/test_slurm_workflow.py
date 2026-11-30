@@ -73,8 +73,10 @@ class SlurmWorkflow(unittest.TestCase):
             self.assertEqual([r["job_id"] for r in receipt], ["123", "124"])
 
     def test_separate_environments_require_explicit_selection(self):
-        separate = {name for name in BENCHMARK_MODELS if get_model_spec(name).requires_separate_env}
-        self.assertIn("TabPFN-Wide", separate)
+        separate = {
+            name for name in BENCHMARK_MODELS if get_model_spec(name).requires_separate_env
+        }
+        self.assertTrue({"TabPFN-Wide", "Causilo-1.5", "Causilo-1.5-Light"}.issubset(separate))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             with patch("tabbiomed.slurm.all_models", list(BENCHMARK_MODELS)):
