@@ -54,6 +54,22 @@ TabPFN-Wide requires a separate environment because its TabPFN dependency differ
 from the TabPFNv2.5 and RealTabPFNv2.5 wrappers. Use its optional installation group
 in that environment, then select its Python executable when preparing Slurm jobs.
 
+### Causilo 1.5
+
+`Causilo-1.5` uses the default package configuration and `Causilo-1.5-Light` requests one estimator.
+Both run without HPO, fit on the full official training and validation pool,
+and score the held-out test rows. The Causilo runtime uses one estimator per
+code row for classification with more than ten classes. Both entries pass the
+stored feature arrays directly, including numeric category codes and missing
+values. Multi-target regression fits one regressor per
+target. 
+
+Install the public Causilo 1.5.1 release in its own environment with
+`uv pip install -e ".[causilo]"`. Its loader pins both checkpoints on Hugging Face
+to revision `4ca2275bae85014a19422e8c18fcf8f24c5c14e1`. The classifier hash
+matches the Nums AI evaluation. Their published regression file has a different
+checksum from the file identified in their evaluation records.
+
 The opt-in [`pca500` profile](pca.md) extends the three PCA models' registered search spaces with fixed external PCA settings. Main evaluations keep external PCA disabled.
 
 ### TabPFN-3.5
