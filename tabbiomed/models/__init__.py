@@ -175,4 +175,12 @@ for _name, _module, _class, _config, _names in _BUILTINS:
             "NeoLsSVM",
         },
     )
+register_model(
+    "TabPFN-3.5",
+    "tabbiomed.models.tabpfn35:TabPFN35",
+    aliases=("tabpfn35",),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
 BENCHMARK_MODELS = tuple(all_models)

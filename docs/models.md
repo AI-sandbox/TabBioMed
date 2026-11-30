@@ -71,3 +71,12 @@ matches the Nums AI evaluation. Their published regression file has a different
 checksum from the file identified in their evaluation records.
 
 The opt-in [`pca500` profile](pca.md) extends the three PCA models' registered search spaces with fixed external PCA settings. Main evaluations keep external PCA disabled.
+
+### TabPFN-3.5
+
+Install `uv pip install -e '.[tabpfn35]'` in a separate environment.
+Select `--model TabPFN-3.5` for a run, or `--models TabPFN-3.5` with that
+environment's `--python` when preparing Slurm jobs. TabPFN-3.5 runs without HPO.
+It uses the pinned v3.5 checkpoint, the library's ensemble and preprocessing
+defaults, and the benchmark seed. The final fit uses the combined training and
+validation rows. Multi-output regression fits one regressor per target.
