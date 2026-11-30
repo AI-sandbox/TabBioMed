@@ -97,3 +97,15 @@ The classifier and regressor checkpoints for each size come from
 Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
 autocast and caches the fitted context in host memory. Regression reports the
 mean of the predicted quantiles and fits a separate model for each target.
+
+### LimiX-2-1016
+
+Install `uv pip install -e '.[limix]'` in a separate Python 3.12 environment.
+This installs `ldm-limix==2.0.0`. The 94-dataset benchmark used upstream
+revision `a917fa052eb637db98318b65712def280055ec34`.
+
+LimiX runs the 32-member no-retrieval ensemble with the pinned
+`stable-ai/LimiX-2-1016` checkpoint and no HPO. Above 10 training classes,
+it uses output coding from `tabpfn-extensions`. When the training context
+exceeds 10 million cells, it selects up to 500 features by F-score and
+samples up to 30,000 rows within that budget.

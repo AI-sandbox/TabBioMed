@@ -45,6 +45,11 @@ trees = ["xgboost==3.2.0", "lightgbm==4.5.0", "catboost==1.2.8"]
 neural = ["pytabkit==1.7.3", "tabm==0.0.3", "rtdl-num-embeddings==0.0.12"]
 pfns = ["tabpfn==6.4.1", "tabpfn-extensions==0.2.2", "kditransform==1.2.0"]
 tabpfn35 = ["tabpfn==9.2.0"]
+limix = [
+    "torch==2.9.1 ; python_version >= '3.12'",
+    "ldm-limix==2.0.0 ; python_version >= '3.12'",
+    "tabpfn-extensions[many_class]==0.6.1 ; python_version >= '3.12'",
+]
 tabicl = ["tabicl==2.0.2"]
 tabdpt = ["tabdpt==1.1.12"]
 hyperfast = ["hyperfast==1.1.1"]
@@ -75,6 +80,9 @@ tabbiomed = ["configs/*", "configs/**/*", "data/curation/*.sh", "resources/**/*"
 
 [tool.uv]
 conflicts = [
+    [{ extra = "limix" }, { extra = "tabpfn-wide" }],
+    [{ extra = "limix" }, { extra = "causilo" }],
+    [{ extra = "limix" }, { extra = "pfns" }],
     [
         { extra = "pfns" },
         { extra = "tabpfn-wide" },
