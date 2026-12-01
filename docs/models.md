@@ -61,8 +61,7 @@ Both run without HPO, fit on the full official training and validation pool,
 and score the held-out test rows. The Causilo runtime uses one estimator per
 code row for classification with more than ten classes. Both entries pass the
 stored feature arrays directly, including numeric category codes and missing
-values. Multi-target regression fits one regressor per
-target. 
+values. Multi-target regression fits one regressor per target.
 
 Install the public Causilo 1.5.1 release in its own environment with
 `uv pip install -e ".[causilo]"`. Its loader pins both checkpoints on Hugging Face
@@ -109,3 +108,10 @@ The classifier and regressor checkpoints for each size come from
 Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
 autocast and caches the fitted context in host memory. Regression reports the
 mean of the predicted quantiles and fits a separate model for each target.
+
+### Seldon
+
+Install `uv pip install -e '.[seldon]'` in a separate environment and select
+`Seldon` or `Seldon-Mini`. Both use the task-specific defaults in
+`neuralk-oss==0.4.0`. Accept the terms for `Neuralk-AI/seldon` and `Neuralk-AI/seldon-mini` before downloading their weights. Seldon uses eight ensemble members
+for classification and four for regression. Seldon-Mini uses four for both. Each runs without HPO.
