@@ -72,6 +72,18 @@ checksum from the file identified in their evaluation records.
 
 The opt-in [`pca500` profile](pca.md) extends the three PCA models' registered search spaces with fixed external PCA settings. Main evaluations keep external PCA disabled.
 
+### TabPFN-3
+
+Install `uv pip install -e '.[tabpfn3]'` in a separate environment.
+Select `--model TabPFN-3` for a run, or select `--models TabPFN-3` and the
+environment's `--python` when preparing Slurm jobs.
+
+The Default configuration runs with `tabpfn==8.4.0`, the pinned v3 classifier
+and regressor checkpoints, model seed 0, and the native ensemble and
+preprocessing defaults. It passes categorical feature indices to TabPFN,
+disables the optional pretraining size checks, and predicts in batches of at
+most 150,000 rows.
+
 ### TabPFN-3.5
 
 Install `uv pip install -e '.[tabpfn35]'` in a separate environment.

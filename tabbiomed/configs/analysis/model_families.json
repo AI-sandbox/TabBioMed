@@ -24,6 +24,7 @@
     "MLP": "Neural networks",
     "RealMLP": "Neural networks",
     "TabM": "Neural networks",
+    "TabPFN-3": "Foundation models",
     "TabPFNv2.5": "Foundation models",
     "TabPFN-3.5": "Foundation models",
     "TabPFN-Wide": "Foundation models",

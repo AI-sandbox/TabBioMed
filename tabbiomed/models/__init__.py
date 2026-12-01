@@ -176,6 +176,14 @@ for _name, _module, _class, _config, _names in _BUILTINS:
         },
     )
 register_model(
+    "TabPFN-3",
+    "tabbiomed.models.tabpfn3:TabPFN3",
+    aliases=("tabpfn3",),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+register_model(
     "TabPFN-3.5",
     "tabbiomed.models.tabpfn35:TabPFN35",
     aliases=("tabpfn35",),
