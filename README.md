@@ -30,6 +30,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `trees` | XGBoost, LightGBM, CatBoost |
 | `neural` | RealMLP, TabM |
 | `pfns` | TabPFNv2.5, RealTabPFNv2.5 |
+| `tabpfn3` | TabPFN-3, in a separate environment |
 | `tabpfn35` | TabPFN-3.5, in a separate environment |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
