@@ -202,4 +202,13 @@ for _name, _class, _names in (
         aliases=_names, gpu=True, hpo_enabled=False, requires_separate_env=True,
     )
 
+register_model(
+    "LimiX-2-1016",
+    "tabbiomed.models.model_definitions.limix:LimiX2",
+    aliases=("limix",),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
 BENCHMARK_MODELS = tuple(all_models)

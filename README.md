@@ -34,6 +34,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `tabpfn35` | TabPFN-3.5, in a separate environment |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
+| `limix` | LimiX-2-1016 (Python 3.12 or newer, separate environment) |
 | `kernels` | NeoLsSVM |
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
@@ -62,7 +63,7 @@ The dataset guide also documents how the released tables were built from the ori
 
 ## Evaluation
 
-Each run evaluates one model on a dataset's fixed split or all five stored outer folds. For Tuned results, the runner compares the default configuration and up to 100 sampled configurations using validation scores. iLTM uses its 25 recommended configurations. LinearModel and NeoLsSVM run with defaults only. The [evaluation guide](docs/evaluation.md#validation-and-refitting) explains refits, failed trials and the 25, 50, 100 and 200 trial comparisons.
+Each run evaluates one model on a dataset's fixed split or all five stored outer folds. Default-only models skip hyperparameter tuning. For Tuned results, the runner uses validation scores to compare the default configuration with up to 100 sampled or recommended configurations. The [evaluation guide](docs/evaluation.md#validation-and-refitting) explains refits, failed trials and the 25, 50, 100 and 200 trial comparisons.
 
 ### Quick check
 
@@ -87,7 +88,7 @@ tabbiomed jobs submit --directory jobs/pima
 tabbiomed jobs submit --directory jobs/pima --execute
 ```
 
-Select TabPFN-Wide explicitly and use its environment's Python when preparing its jobs. See the [Slurm guide](docs/evaluation.md#slurm) for GPU partitions and array settings.
+For models that require a separate environment, pass the model name with `--models` and that environment's Python executable with `--python` when preparing jobs. See the [Slurm guide](docs/evaluation.md#slurm) for GPU partitions and array settings.
 
 ## Consolidate your runs
 
