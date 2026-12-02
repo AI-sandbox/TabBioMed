@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/logo.png" width="128" height="128" alt="TabBioMed logo"></p>
+<p align="center"><img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed logo"></p>
 
 <h1 align="center">TabBioMed: A Large-Scale Benchmark for<br>Biomedical Tabular Learning</h1>
 
@@ -14,7 +14,7 @@ TabBioMed compares tabular models on 94 datasets across eight biomedical domains
 
 ## Installation
 
-From the repository root, install TabBioMed with `uv`:.
+From the repository root, install TabBioMed with `uv`:
 
 ```bash
 uv venv --python 3.12
