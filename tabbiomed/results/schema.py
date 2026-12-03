@@ -103,14 +103,21 @@ def pick(value, keys):
     return {k: deepcopy(value[k]) for k in keys if k in value}
 
 
-def feature_limit_message(error):
-    """Extract the public column-limit message from a client validation error."""
-    match = re.fullmatch(
-        r"(?:ValueError: )?(The number of train columns \([0-9]+\) "
-        r"exceeds the maximum of [0-9]+\.)",
-        error,
-    )
-    return match[1] if match else None
+def input_limit_failure(error):
+    """Return the reason and safe message for a recognized client input limit."""
+    patterns = {
+        "feature_limit_exceeded": (
+            r"The number of train columns \([0-9]+\) exceeds the maximum of [0-9]+\."
+        ),
+        "training_cell_limit_exceeded": (
+            r"The training upload has [0-9]+ cells, exceeding the maximum of [0-9]+\."
+        ),
+    }
+    for reason, pattern in patterns.items():
+        match = re.fullmatch(r"(?:ValueError: )?(" + pattern + r")", error)
+        if match:
+            return reason, match[1]
+    return None
 
 
 def public_block(value):
@@ -126,7 +133,8 @@ def public_block(value):
     for key in ("error", "post_hpo_test_error"):
         if value.get(key):
             text = str(value[key])
-            out[key] = feature_limit_message(text) or (
+            limit = input_limit_failure(text)
+            out[key] = limit[1] if limit else (
                 "out_of_memory"
                 if "out of memory" in text.lower()
                 else "evaluation_failed"

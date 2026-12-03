@@ -5,7 +5,7 @@ import re
 
 from ..budgets import completed_within_deadline
 from .io import local_file
-from .schema import clean, compact_failure, feature_limit_message, metric_direction
+from .schema import clean, compact_failure, input_limit_failure, metric_direction
 from .timing import seconds, selection_timing, trial_records
 
 
@@ -44,8 +44,9 @@ def inferred_failure(block):
     if block.get("status") == "timeout":
         return {"reason": "time_limit"}
     error = str(block.get("error") or block.get("post_hpo_test_error") or "")
-    if feature_limit_message(error):
-        return {"reason": "feature_limit_exceeded"}
+    limit = input_limit_failure(error)
+    if limit:
+        return {"reason": limit[0]}
     error = error.lower()
     if any(token in error for token in ("sigsegv", "segmentation fault", "signal 11")):
         return {"reason": "segmentation_fault"}

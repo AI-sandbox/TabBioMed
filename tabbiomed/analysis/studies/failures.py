@@ -31,6 +31,7 @@ CAUSES = (
     "time_limit",
     "segmentation_fault",
     "feature_limit_exceeded",
+    "training_cell_limit_exceeded",
     "mixed",
     "unknown",
 )
@@ -313,6 +314,8 @@ def tables_latex(selected, variants, ranks, by_domain):
     }
     if by_domain.feature_limit_exceeded.any():
         columns["feature_limit_exceeded"] = r"\makecell{Feature\\limit}"
+    if by_domain.training_cell_limit_exceeded.any():
+        columns["training_cell_limit_exceeded"] = r"\makecell{Training cell\\limit}"
     columns["mixed"] = "Mixed"
     lines.extend(
         [

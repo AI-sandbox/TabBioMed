@@ -131,6 +131,21 @@ class FailureClassification(unittest.TestCase):
                 )
                 self.assertEqual(public_block(block)[field], "evaluation_failed")
 
+    def test_client_training_cell_limit_preserves_only_the_reported_counts(self):
+        message = "The training upload has 1870000000 cells, exceeding the maximum of 1000000000."
+        for field in ("error", "post_hpo_test_error"):
+            with self.subTest(field=field):
+                block = {field: f"ValueError: {message}"}
+                self.assertEqual(
+                    inferred_failure(block), {"reason": "training_cell_limit_exceeded"}
+                )
+                self.assertEqual(public_block(block)[field], message)
+                block[field] += " See /tmp/request.log"
+                self.assertEqual(
+                    inferred_failure(block), {"reason": "evaluation_failed"}
+                )
+                self.assertEqual(public_block(block)[field], "evaluation_failed")
+
     def test_timeout_status_does_not_require_an_error_message(self):
         for error in (None, "Evaluation failed"):
             with self.subTest(error=error):
