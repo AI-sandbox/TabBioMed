@@ -7,6 +7,7 @@ from unittest.mock import patch
 import numpy as np
 
 from tabbiomed.results.consolidation import consolidate, Evaluation
+from tabbiomed.results.schema import public_block
 from tabbiomed.results.sources import Evidence, validate_labels
 from tabbiomed.results.selection import inferred_failure
 from tabbiomed.results.hpo import normalized_trial
@@ -115,6 +116,21 @@ class TestEvaluationAvailability(unittest.TestCase):
 
 
 class FailureClassification(unittest.TestCase):
+    def test_client_feature_limit_preserves_only_the_reported_counts(self):
+        message = "The number of train columns (39969) exceeds the maximum of 23000."
+        for field in ("error", "post_hpo_test_error"):
+            with self.subTest(field=field):
+                block = {field: f"ValueError: {message}"}
+                self.assertEqual(
+                    inferred_failure(block), {"reason": "feature_limit_exceeded"}
+                )
+                self.assertEqual(public_block(block)[field], message)
+                block[field] += " See /tmp/request.log"
+                self.assertEqual(
+                    inferred_failure(block), {"reason": "evaluation_failed"}
+                )
+                self.assertEqual(public_block(block)[field], "evaluation_failed")
+
     def test_timeout_status_does_not_require_an_error_message(self):
         for error in (None, "Evaluation failed"):
             with self.subTest(error=error):

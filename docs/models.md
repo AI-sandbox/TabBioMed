@@ -93,6 +93,29 @@ It uses the pinned v3.5 checkpoint, the library's ensemble and preprocessing
 defaults, and the benchmark seed. The final fit uses the combined training and
 validation rows. Multi-output regression fits one regressor per target.
 
+### TabPFN-4
+
+Install `uv pip install -e '.[tabpfn4]'` and export your Prior Labs API key as
+`TABPFN_TOKEN` in the shell that starts the run or submits the Slurm job.
+Select `--model tabpfn4` for a local run or `--models tabpfn4` when preparing
+Slurm jobs. Reports and result directories use the name `TabPFN-4`.
+
+The runner sends training features, training targets and test features to Prior
+Labs. It uses the benchmark seed and the hosted `v4_default` model with four
+estimators and Thinking disabled. It passes declared categorical column indices
+and lets the service infer them when the list is empty. The wrapper allows
+inputs beyond the model's pretraining range, subject to the API's hard limits.
+Classification uses one set of probabilities for both labels and metrics.
+Multi-output regression uses one regressor per target. Each scored split records
+`hosted_package_versions` in its default result. Entries follow target order and
+come from each estimator's last prediction response. A null entry means the API
+omitted the version.
+Slurm requires explicit model selection and schedules CPU jobs for every dataset.
+Each fit uses the full feature set. If the client or service rejects a fit,
+the raw evaluation report records the error. When the client rejects the number
+of training columns, the consolidated report records `feature_limit_exceeded`
+and preserves the submitted column count and the client's reported maximum.
+
 ### Kumo-Tabular
 
 Run `uv pip install -e ".[kumo]"` in a dedicated environment to install NVIDIA's

@@ -30,6 +30,7 @@ CONFIG_KEYS = (
 
 BLOCK_KEYS = (
     "parameters",
+    "hosted_package_versions",
     "validation_metrics",
     "test_metrics",
     "trial_id",
@@ -99,6 +100,16 @@ def pick(value, keys):
     return {k: deepcopy(value[k]) for k in keys if k in value}
 
 
+def feature_limit_message(error):
+    """Extract the public column-limit message from a client validation error."""
+    match = re.fullmatch(
+        r"(?:ValueError: )?(The number of train columns \([0-9]+\) "
+        r"exceeds the maximum of [0-9]+\.)",
+        error,
+    )
+    return match[1] if match else None
+
+
 def public_block(value):
     if value is None:
         return None
@@ -111,9 +122,11 @@ def public_block(value):
         ]
     for key in ("error", "post_hpo_test_error"):
         if value.get(key):
-            text = str(value[key]).lower()
-            out[key] = (
-                "out_of_memory" if "out of memory" in text else "evaluation_failed"
+            text = str(value[key])
+            out[key] = feature_limit_message(text) or (
+                "out_of_memory"
+                if "out of memory" in text.lower()
+                else "evaluation_failed"
             )
     return clean(out)
 
