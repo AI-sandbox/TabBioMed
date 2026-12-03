@@ -39,7 +39,7 @@ def resolve_checkpoint(family, filename, directory=None):
                     revision=source["revision"],
                     local_dir=folder,
                 )
-            elif family in ("tabpfn_wide", "hyperfast"):
+            elif "urls" in source:
                 from torch.hub import download_url_to_file
 
                 download_url_to_file(source["urls"][filename], str(path), progress=True)
