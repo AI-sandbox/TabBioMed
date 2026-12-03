@@ -54,6 +54,16 @@
       "tabpfn-wide-v2-8k.pt": "cc507c6e369d01dab4b843354b5967111170baa554d0f4695f8d1d1c943f6102"
     }
   },
+  "geneicl": {
+    "urls": {
+      "C20RFbal_s0.pt": "https://raw.githubusercontent.com/BoevaLab/GeneICL/5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f/geneicl/checkpoints/C20RFbal_s0.pt",
+      "R20RFs20Yv_s0.pt": "https://raw.githubusercontent.com/BoevaLab/GeneICL/5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f/geneicl/checkpoints/R20RFs20Yv_s0.pt"
+    },
+    "sha256": {
+      "C20RFbal_s0.pt": "50aba0534331e081a4ad3169b31477d78cb1189e63289f5ae8b1a10455e1629f",
+      "R20RFs20Yv_s0.pt": "326fc5968ffe50e615d22ad44a329846ab2f6c02de76829586926460d65b74d0"
+    }
+  },
   "hyperfast": {
     "urls": {
       "hyperfast.ckpt": "https://ndownloader.figshare.com/files/43484094"

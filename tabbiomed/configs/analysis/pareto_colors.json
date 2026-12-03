@@ -1,5 +1,6 @@
 {
   "CatBoost": "#278502",
+  "GeneICL": "#d48b00",
   "DecisionTree": "#7b62b8",
   "ElasticNet": "#e4c1ff",
   "Kumo-Tabular": "#006d63",

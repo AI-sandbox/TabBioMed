@@ -31,6 +31,7 @@
     "TabPFN-3.5": "Foundation models",
     "TabPFN-Wide": "Foundation models",
     "RealTabPFNv2.5": "Foundation models",
+    "GeneICL": "Foundation models",
     "TabICLv2": "Foundation models",
     "TabDPT": "Foundation models",
     "TabOmicsv2.5x1": "Foundation models",

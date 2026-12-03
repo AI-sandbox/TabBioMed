@@ -36,6 +36,8 @@ preparing jobs. The same module must be importable on compute nodes. Set
 `hpo_enabled=False` and omit `search_space` for a Default-only model. Set `gpu=True` for GPU job resources. Model names
 and aliases are unique. The benchmark records the parameters and predictions
 using the same output schema for built-in and registered models.
+For a finite dataset-specific search, a `recommended_configs(dataset)` callback
+can supply an ordered list of configurations to evaluate once each.
 
 Set `requires_separate_env=True` when a model needs its own Python environment.
 Select it explicitly with `--models` and pass that environment's interpreter
@@ -118,3 +120,17 @@ The classifier and regressor checkpoints for each size come from
 Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
 autocast and caches the fitted context in host memory. Regression reports the
 mean of the predicted quantiles and fits a separate model for each target.
+
+### GeneICL
+
+Install GeneICL v1.1.0 with `uv pip install -e ".[geneicl]"`. Default is the
+upstream Fast configuration: all genes, PCA whitening exponent `0.5`, and the joint
+class readout (one-vs-rest above ten classes), averaging the plain and
+gene-weighted input views. HPO evaluates each remaining combination of whitening
+exponent (`0.25`, `0.5`, `0.75`), gene set (all genes, or the 5,000 highest-variance
+genes when the dataset has more), and the class readouts eligible for its number
+of classes, once each. It selects one configuration on validation rather than
+blending configurations as upstream Normal mode does. The final fit uses the
+combined training and validation rows as support. Classification and regression
+use the frozen seed-0 checkpoints `C20RFbal_s0.pt` and `R20RFs20Yv_s0.pt` from
+`BoevaLab/GeneICL` at commit `5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f`.

@@ -38,6 +38,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `kernels` | NeoLsSVM |
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
+| `geneicl` | GeneICL |
 
 TabPFN-Wide uses a different TabPFN version. Install it in its own environment.
 

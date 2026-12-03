@@ -49,7 +49,7 @@ def input_identity(args, config, data_directory, *, target_encoder=None):
         files[name] = dict(
             size=stat.st_size, mtime_ns=stat.st_mtime_ns, sha256=sha.hexdigest()
         )
-    space = get_recommended_model_configs(args.model)
+    space = get_recommended_model_configs(args.model, args.dataset)
     if space is None:
         space = load_model_search_space(args.model, config.get("search_space_dir"))
     identity = dict(
@@ -92,7 +92,7 @@ def run_dataset(
         load_yaml_config(CONFIG) if config is None else config, profile
     )
     config.setdefault("search_space_dir", str(SEARCH_SPACES))
-    config = update_n_trials(config, model)
+    config = update_n_trials(config, model, dataset.name)
     hpo_enabled = model not in NO_HPO_MODELS
     if hpo_enabled and (
         not 0 < config["n_trials"] <= 100

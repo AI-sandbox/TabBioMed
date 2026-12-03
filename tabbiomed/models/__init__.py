@@ -19,6 +19,7 @@ class ModelSpec:
     hpo_enabled: bool
     gpu: bool
     requires_separate_env: bool = False
+    recommended_configs: object = None
 
 
 _registry = {}
@@ -41,6 +42,7 @@ def register_model(
     hpo_enabled=True,
     gpu=False,
     requires_separate_env=False,
+    recommended_configs=None,
 ):
     """Register a BaseModel subclass or a ``module:Class`` import path."""
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*", name):
@@ -52,6 +54,12 @@ def register_model(
         raise ValueError(f"Unsupported model tasks: {tasks}")
     if hpo_enabled and search_space is None:
         raise ValueError("Tunable models require a search space")
+    if recommended_configs is not None and (
+        not hpo_enabled or not callable(recommended_configs)
+    ):
+        raise ValueError(
+            "Recommended configurations require an HPO-enabled model and a callable"
+        )
     if not isinstance(model_class, (type, str)):
         raise TypeError("Expected a model class or module:Class import path")
     if isinstance(model_class, str) and ":" not in model_class:
@@ -59,6 +67,7 @@ def register_model(
     _registry[name] = ModelSpec(
         name, model_class, deepcopy(search_space), tuple(tasks), hpo_enabled,
         gpu=bool(gpu), requires_separate_env=bool(requires_separate_env),
+        recommended_configs=recommended_configs,
     )
     _aliases.update({_key(alias): name for alias in names})
     all_models.append(name)
@@ -104,8 +113,11 @@ def get_search_space(name):
     return deepcopy(space)
 
 
-def get_recommended_model_configs(name):
-    if model_name_map(name) != "iLTM":
+def get_recommended_model_configs(name, dataset=None):
+    spec = get_model_spec(name)
+    if spec.recommended_configs is not None and dataset is not None:
+        return deepcopy(spec.recommended_configs(dataset))
+    if spec.name != "iLTM":
         return None
     from iltm.hyperparameter_search_space import get_hyperparameter_configs
 
@@ -210,5 +222,21 @@ for _name, _class, _names in (
         _name, f"tabbiomed.models.model_definitions.kumo_tabular:{_class}",
         aliases=_names, gpu=True, hpo_enabled=False, requires_separate_env=True,
     )
+
+
+def _geneicl_validation_configs(dataset):
+    from tabbiomed.models.model_definitions.geneicl import validation_configs
+
+    return validation_configs(dataset)
+
+
+register_model(
+    "GeneICL",
+    "tabbiomed.models.model_definitions.geneicl:GeneICL",
+    search_space=_CONFIG / "geneicl.yaml",
+    recommended_configs=_geneicl_validation_configs,
+    gpu=True,
+    hpo_enabled=True,
+)
 
 BENCHMARK_MODELS = tuple(all_models)
