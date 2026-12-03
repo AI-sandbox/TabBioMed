@@ -44,7 +44,7 @@ class PublicPackage(unittest.TestCase):
                 self.assertNotIn("regression", spec.tasks)
             else:
                 self.assertIn("regression", spec.tasks)
-        for name in ("LinearModel", "NeoLsSVM"):
+        for name in ("LinearModel", "NeoLsSVM", "Causilo-1.5", "Causilo-1.5-Light"):
             self.assertFalse(get_model_spec(name).hpo_enabled)
 
 

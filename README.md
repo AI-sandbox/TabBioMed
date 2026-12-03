@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/logo.png" width="128" height="128" alt="TabBioMed logo"></p>
+<p align="center"><img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed logo"></p>
 
 <h1 align="center">TabBioMed: A Large-Scale Benchmark for<br>Biomedical Tabular Learning</h1>
 
@@ -14,7 +14,7 @@ TabBioMed compares tabular models on 94 datasets across eight biomedical domains
 
 ## Installation
 
-From the repository root, install TabBioMed with `uv` and Python 3.12.
+From the repository root, install TabBioMed with `uv`:
 
 ```bash
 uv venv --python 3.12
@@ -31,8 +31,12 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `neural` | RealMLP, TabM |
 | `pfns` | TabPFNv2.5, RealTabPFNv2.5 |
 | `tabomics` | TabOmicsv2.5x1, TabOmicsv2.5x8 |
+| `tabpfn3` | TabPFN-3, in a separate environment |
+| `tabpfn35` | TabPFN-3.5, in a separate environment |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
+| `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
 | `kernels` | NeoLsSVM |
+| `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
 
 TabPFN-Wide uses a different TabPFN version. Install it in its own environment.

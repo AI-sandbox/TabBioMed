@@ -61,5 +61,20 @@
     "sha256": {
       "hyperfast.ckpt": "a972580b96a00e11954f604f4544f2c6d46dbfdc98462c213c93ec332b4334ed"
     }
+  },
+  "tabpfn_3": {
+    "repo_id": "Prior-Labs/tabpfn_3",
+    "revision": "24a16a89d245878b846555110985634aa2e656d7",
+    "sha256": {
+      "tabpfn-v3-classifier-v3_default.ckpt": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988",
+      "tabpfn-v3-regressor-v3_default.ckpt": "311ce18d97e9533d8585eaadafe040fbdd8070533209ed8696641dadc97a7301"
+    }
+  },
+  "tabpfn_3_5": {
+    "repo_id": "Prior-Labs/tabpfn_3_5",
+    "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+    "sha256": {
+      "tabpfn-v3.5-20260909.safetensors": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+    }
   }
 }
