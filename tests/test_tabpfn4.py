@@ -16,22 +16,46 @@ from tabbiomed.trainer.utils.eval_utils import evaluate_split
 
 class TabPFN4Workflow(unittest.TestCase):
     def test_name_and_eligible_cpu_jobs(self):
-        name = "TabPFN-4"
-        spec = get_model_spec("tabpfn4")
-        self.assertEqual(spec.name, name)
-        self.assertEqual(registered_name(name), name)
+        names = {"tabpfn4": "TabPFN-4", "tabpfn4-thinking": "TabPFN-4-Thinking"}
+        for alias, name in names.items():
+            spec = get_model_spec(alias)
+            self.assertEqual(spec.name, name)
+            self.assertEqual(registered_name(name), name)
+            self.assertFalse(spec.hpo_enabled)
+            self.assertTrue(spec.requires_separate_env)
         with self.assertRaises(ValueError):
             registered_name("../TabPFN-4")
-        self.assertFalse(spec.hpo_enabled)
-        self.assertTrue(spec.requires_separate_env)
         with tempfile.TemporaryDirectory() as tmp:
-            scripts = prepare(tmp, models=["tabpfn4"])
+            scripts = prepare(tmp, models=list(names))
             self.assertEqual([p.name for p in scripts], ["cpu.sbatch"])
             tasks = json.loads((Path(tmp) / "manifest.json").read_text())["tasks"]
             self.assertCountEqual(
                 [(t["model"], t["dataset"]) for t in tasks],
-                [(name, dataset) for dataset in dataset_names()],
+                [(name, dataset) for name in names.values() for dataset in dataset_names()],
             )
+
+    def test_thinking_effort_and_timings_per_target(self):
+        cls = str2model("tabpfn4-thinking")
+        args = SimpleNamespace(
+            objective="multiregression", cat_idx=None, use_gpu=False, num_cpus=1, seed=42
+        )
+        model = cls(cls.resolve_parameters(cls.get_default_params(), args), args)
+        X = np.arange(12).reshape(6, 2)
+        targets = [Mock(), Mock()]
+        client = Mock()
+        client.TabPFNRegressor.side_effect = targets
+        timings = [{"fit": {"fit_s": 1.0}}, {"fit": {"fit_s": 2.0}}]
+        for target, timing in zip(targets, timings, strict=True):
+            target.get_timings.return_value = timing
+            target._last_meta = {"package_version": "service-build"}
+        with patch.dict("sys.modules", tabpfn_client=client):
+            model.fit_multioutput(X, X)
+        self.assertEqual(client.TabPFNRegressor.call_count, 2)
+        for call in client.TabPFNRegressor.call_args_list:
+            self.assertEqual(call.kwargs["model_path"], "v4_default")
+            self.assertIs(call.kwargs["thinking_mode"], True)
+            self.assertEqual(call.kwargs["thinking_effort"], "medium")
+        self.assertEqual(model.get_test_result_metadata()["hosted_timings_by_output"], timings)
 
     def test_one_probability_request_per_scored_split(self):
         cls = str2model("tabpfn4")

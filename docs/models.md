@@ -97,12 +97,15 @@ validation rows. Multi-output regression fits one regressor per target.
 
 Install `uv pip install -e '.[tabpfn4]'` and export your Prior Labs API key as
 `TABPFN_TOKEN` in the shell that starts the run or submits the Slurm job.
-Select `--model tabpfn4` for a local run or `--models tabpfn4` when preparing
-Slurm jobs. Reports and result directories use the name `TabPFN-4`.
+Select `--model tabpfn4` for Default or `--model tabpfn4-thinking` for Thinking.
+Use the same names with `--models` when preparing Slurm jobs. Reports and result
+directories use `TabPFN-4` and `TabPFN-4-Thinking`, respectively.
 
 The runner sends training features, training targets and test features to Prior
 Labs. It uses the benchmark seed and the hosted `v4_default` model with four
-estimators and Thinking disabled. It passes declared categorical column indices
+estimators. Thinking enables extra compute during fitting at the default
+`medium` effort and records the service's fit and prediction timings for each
+target. The runner passes declared categorical column indices
 and lets the service infer them when the list is empty. The wrapper allows
 inputs beyond the model's pretraining range, subject to the API's hard limits.
 Classification uses one set of probabilities for both labels and metrics.

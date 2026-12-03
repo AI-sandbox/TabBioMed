@@ -31,6 +31,9 @@ CONFIG_KEYS = (
 BLOCK_KEYS = (
     "parameters",
     "hosted_package_versions",
+    "hosted_timings",
+    "hosted_timings_by_output",
+    "client_rate_limit_wait_seconds",
     "validation_metrics",
     "test_metrics",
     "trial_id",

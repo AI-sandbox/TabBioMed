@@ -1,4 +1,4 @@
-"""Default TabPFN-4 inference through the Prior Labs API."""
+"""TabPFN-4 models served by the Prior Labs API."""
 
 from .base_model import BaseModel
 
@@ -53,3 +53,24 @@ class TabPFN4(BaseModel):
             metadata = getattr(model.model, "_last_meta", None) or {}
             versions.append(metadata.get("package_version"))
         return {"hosted_package_versions": versions}
+
+
+class TabPFN4Thinking(TabPFN4):
+    @classmethod
+    def get_default_params(cls):
+        return {
+            **super().get_default_params(),
+            "thinking_mode": True,
+            "thinking_effort": "medium",
+        }
+
+    def get_test_result_metadata(self):
+        metadata = super().get_test_result_metadata()
+        outputs = getattr(self, "_output_models_", None)
+        if outputs:
+            metadata["hosted_timings_by_output"] = [
+                output.model.get_timings() for output in outputs
+            ]
+        else:
+            metadata["hosted_timings"] = self.model.get_timings()
+        return metadata

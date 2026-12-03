@@ -32,7 +32,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `pfns` | TabPFNv2.5, RealTabPFNv2.5 |
 | `tabpfn3` | TabPFN-3, in a separate environment |
 | `tabpfn35` | TabPFN-3.5, in a separate environment |
-| `tabpfn4` | TabPFN-4, hosted by Prior Labs and authenticated with `TABPFN_TOKEN` |
+| `tabpfn4` | TabPFN-4 and TabPFN-4-Thinking, hosted by Prior Labs and authenticated with `TABPFN_TOKEN` |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
 | `kernels` | NeoLsSVM |
