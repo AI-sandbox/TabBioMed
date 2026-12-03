@@ -10,6 +10,11 @@
   <a href="https://huggingface.co/datasets/TabBioMed/TabBioMed">🤗 Datasets</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/biomedical-domain-scope.png" width="896"
+       alt="Drug Discovery (13 tasks, 33 models). Clinical and Healthcare (22 tasks, 37 models). Genomics (14 tasks, 33 models). Metabolomics (10 tasks, 33 models). Proteomics (11 tasks, 33 models). Systems Biology (5 tasks, 37 models). Single-Cell (10 tasks, 33 models). Transcriptomics (9 tasks, 38 models).">
+</p>
+
 TabBioMed compares tabular models on 94 datasets across eight biomedical domains. It covers classification and regression, from clinical tables to high-dimensional omics data.
 
 ## Installation
