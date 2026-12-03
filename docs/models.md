@@ -56,7 +56,70 @@ TabPFN-Wide requires a separate environment because its TabPFN dependency differ
 from the TabPFNv2.5 and RealTabPFNv2.5 wrappers. Use its optional installation group
 in that environment, then select its Python executable when preparing Slurm jobs.
 
+### TabOmics v2.5
+
+Install with `uv pip install -e ".[tabomics]"`. `TabOmicsv2.5x1` and
+`TabOmicsv2.5x8` run frozen classification without HPO, with one and eight
+ensemble members. The final fit uses the combined training and validation rows.
+Above ten classes they use `tabpfn-extensions` error-correcting output codes,
+which require `SCIPY_ARRAY_API=1` before Python starts. The checkpoint comes from
+`lbotecur/tabomics-v2.5` at revision `5b80160242101a612158820852125b2fb95940ea`.
+
+### Causilo 1.5
+
+`Causilo-1.5` uses the default package configuration and `Causilo-1.5-Light` requests one estimator.
+Both run without HPO, fit on the full official training and validation pool,
+and score the held-out test rows. The Causilo runtime uses one estimator per
+code row for classification with more than ten classes. Both entries pass the
+stored feature arrays directly, including numeric category codes and missing
+values. Multi-target regression fits one regressor per
+target. 
+
+Install the public Causilo 1.5.1 release in its own environment with
+`uv pip install -e ".[causilo]"`. Its loader pins both checkpoints on Hugging Face
+to revision `4ca2275bae85014a19422e8c18fcf8f24c5c14e1`. The classifier hash
+matches the Nums AI evaluation. Their published regression file has a different
+checksum from the file identified in their evaluation records.
+
 The opt-in [`pca500` profile](pca.md) extends the three PCA models' registered search spaces with fixed external PCA settings. Main evaluations keep external PCA disabled.
+
+### TabPFN-3
+
+Install `uv pip install -e '.[tabpfn3]'` in a separate environment.
+Select `--model TabPFN-3` for a run, or select `--models TabPFN-3` and the
+environment's `--python` when preparing Slurm jobs.
+
+The Default configuration runs with `tabpfn==8.4.0`, the pinned v3 classifier
+and regressor checkpoints, model seed 0, and the native ensemble and
+preprocessing defaults. It passes categorical feature indices to TabPFN,
+disables the optional pretraining size checks, and predicts in batches of at
+most 150,000 rows.
+
+### TabPFN-3.5
+
+Install `uv pip install -e '.[tabpfn35]'` in a separate environment.
+Select `--model TabPFN-3.5` for a run, or `--models TabPFN-3.5` with that
+environment's `--python` when preparing Slurm jobs. TabPFN-3.5 runs without HPO.
+It uses the pinned v3.5 checkpoint, the library's ensemble and preprocessing
+defaults, and the benchmark seed. The final fit uses the combined training and
+validation rows. Multi-output regression fits one regressor per target.
+
+### Kumo-Tabular
+
+Run `uv pip install -e ".[kumo]"` in a dedicated environment to install NVIDIA's
+`structured-data-models==0.3.0` from PyPI. Select `Kumo-Tabular-Small`,
+`Kumo-Tabular-Medium`, or `Kumo-Tabular` (Large, also accepted as
+`Kumo-Tabular-Large`). The three entries follow TabArena's Default settings with
+8, 8, and 16 ensemble members, respectively. Each member uses up to 200,000
+labeled rows from the combined training and validation partitions. Each run
+scores the official test partition. TabBioMed supplies its categorical column
+indices and Kumo fits the preprocessing recipe on the labeled context.
+
+The classifier and regressor checkpoints for each size come from
+`nvidia/Kumo-Tabular` at the v1.0.1 release commit `3c3e10bbdb590ace29e7026847f92db3c603096d`.
+Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
+autocast and caches the fitted context in host memory. Regression reports the
+mean of the predicted quantiles and fits a separate model for each target.
 
 ### GeneICL
 

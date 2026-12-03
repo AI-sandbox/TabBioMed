@@ -28,6 +28,14 @@
       "tabpfn-v2-classifier-v2_default.ckpt": "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49"
     }
   },
+  "tabomics_2_5": {
+    "repo_id": "lbotecur/tabomics-v2.5",
+    "revision": "5b80160242101a612158820852125b2fb95940ea",
+    "sha256": {
+      "config.json": "7b3c1760ba105e0ec690a3a3aad2110706298b9143de13d4dedbb9a226d08189",
+      "model.safetensors": "9d3d93560f029dea44678a387c3fdd03776ea95ebf3e59861829b2f974f4dac7"
+    }
+  },
   "tabpfn_wide": {
     "urls": {
       "tabpfn-wide-v2-1.5k-nocat.pt": "https://raw.githubusercontent.com/not-a-feature/TabPFN-Wide/27376d31b169afa01d4bf8e0cdaf0d01489caba6/tabpfnwide/models/tabpfn-wide-v2-1.5k-nocat.pt",
@@ -62,6 +70,21 @@
     },
     "sha256": {
       "hyperfast.ckpt": "a972580b96a00e11954f604f4544f2c6d46dbfdc98462c213c93ec332b4334ed"
+    }
+  },
+  "tabpfn_3": {
+    "repo_id": "Prior-Labs/tabpfn_3",
+    "revision": "24a16a89d245878b846555110985634aa2e656d7",
+    "sha256": {
+      "tabpfn-v3-classifier-v3_default.ckpt": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988",
+      "tabpfn-v3-regressor-v3_default.ckpt": "311ce18d97e9533d8585eaadafe040fbdd8070533209ed8696641dadc97a7301"
+    }
+  },
+  "tabpfn_3_5": {
+    "repo_id": "Prior-Labs/tabpfn_3_5",
+    "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+    "sha256": {
+      "tabpfn-v3.5-20260909.safetensors": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
     }
   }
 }
