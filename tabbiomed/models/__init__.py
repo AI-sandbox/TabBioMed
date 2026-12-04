@@ -212,6 +212,22 @@ register_model(
     gpu=True,
     requires_separate_env=True,
 )
+register_model(
+    "TabPFN-4",
+    "tabbiomed.models.tabpfn4:TabPFN4",
+    aliases=("tabpfn4",),
+    hpo_enabled=False,
+    gpu=False,
+    requires_separate_env=True,
+)
+register_model(
+    "TabPFN-4-Thinking",
+    "tabbiomed.models.tabpfn4:TabPFN4Thinking",
+    aliases=("tabpfn4-thinking",),
+    hpo_enabled=False,
+    gpu=False,
+    requires_separate_env=True,
+)
 
 for _name, _class, _names in (
     ("Kumo-Tabular", "KumoTabular", ("Kumo-Tabular-Large",)),

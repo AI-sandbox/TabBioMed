@@ -78,6 +78,8 @@ def run_default_model(
                 metadata=metadata, **call
             )
         prefix = "" if fold_id is None else f"fold_{fold_id}_"
+        if predictions:
+            baseline.update(predictions[-1].pop("report_metadata", {}))
         if test_ok(baseline, metric):
             save_predictions(experiment_dir, prefix + "default", predictions)
         save_test_labels(experiment_dir, ds, fold_id)

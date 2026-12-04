@@ -30,6 +30,8 @@ CAUSES = (
     "host_ram_oom",
     "time_limit",
     "segmentation_fault",
+    "feature_limit_exceeded",
+    "training_cell_limit_exceeded",
     "mixed",
     "unknown",
 )
@@ -304,30 +306,43 @@ def tables_latex(selected, variants, ranks, by_domain):
             f"{model} & {d} & {t_text} & {rows.metric_value.notna().sum()}/{len(rows)} & {rank} "
             + "\\\\"
         )
+    columns = {
+        "gpu_oom": r"\makecell{GPU\\OOM}",
+        "host_ram_oom": r"\makecell{RAM\\OOM}",
+        "time_limit": r"\makecell{Time\\limit}",
+        "segmentation_fault": "Segfault",
+    }
+    if by_domain.feature_limit_exceeded.any():
+        columns["feature_limit_exceeded"] = r"\makecell{Feature\\limit}"
+    if by_domain.training_cell_limit_exceeded.any():
+        columns["training_cell_limit_exceeded"] = r"\makecell{Training cell\\limit}"
+    columns["mixed"] = "Mixed"
     lines.extend(
         [
             "\\bottomrule\\end{tabular}",
             "\\small",
-            "\\begin{tabular}{lrrrrrr}",
+            r"\begin{tabular}{l" + "r" * (1 + len(columns)) + "}",
             "\\toprule",
-            "Domain & \\makecell{Missing/\\\\applicable} & \\makecell{GPU\\\\OOM} & \\makecell{RAM\\\\OOM} & \\makecell{Time\\\\limit} & Segfault & Mixed \\\\",
+            " & ".join(["Domain", r"\makecell{Missing/\\applicable}", *columns.values()])
+            + r" \\",
             "\\midrule",
         ]
     )
     assert (
         by_domain.unknown.sum() == 0
     ), "Add unknown-cause counts to the manuscript table"
+
+    def domain_row(label, row):
+        values = (str(getattr(row, key)) for key in columns)
+        return " & ".join([label, f"{row.n_failed}/{row.n_expected}", *values]) + r" \\"
+
     for row in by_domain.itertuples(index=False):
-        lines.append(
-            f"{row.domain} & {row.n_failed}/{row.n_expected} & {row.gpu_oom} & {row.host_ram_oom} & {row.time_limit} & {row.segmentation_fault} & {row.mixed} "
-            + "\\\\"
-        )
+        lines.append(domain_row(row.domain, row))
     totals = by_domain.select_dtypes(include="number").sum()
     lines.extend(
         [
             "\\midrule",
-            f"Total & {totals.n_failed}/{totals.n_expected} & {totals.gpu_oom} & {totals.host_ram_oom} & {totals.time_limit} & {totals.segmentation_fault} & {totals.mixed} "
-            + "\\\\",
+            domain_row("Total", totals),
             "\\bottomrule\\end{tabular}",
         ]
     )
