@@ -1,4 +1,8 @@
-<p align="center"><img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed logo"></p>
+<p align="center">
+  <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">
+    <img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed live leaderboard">
+  </a>
+</p>
 
 <h1 align="center">TabBioMed: A Large-Scale Benchmark for<br>Biomedical Tabular Learning</h1>
 
@@ -11,8 +15,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/biomedical-domain-scope.png" width="896"
-       alt="Drug Discovery (13 tasks, 33 models). Clinical and Healthcare (22 tasks, 37 models). Genomics (14 tasks, 33 models). Metabolomics (10 tasks, 33 models). Proteomics (11 tasks, 33 models). Systems Biology (5 tasks, 37 models). Single-Cell (10 tasks, 33 models). Transcriptomics (9 tasks, 38 models).">
+  <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">
+    <img src="docs/assets/biomedical-domain-scope.png" width="896"
+         alt="Drug Discovery (13 tasks, 33 models). Clinical and Healthcare (22 tasks, 37 models). Genomics (14 tasks, 33 models). Metabolomics (10 tasks, 33 models). Proteomics (11 tasks, 33 models). Systems Biology (5 tasks, 37 models). Single-Cell (10 tasks, 33 models). Transcriptomics (9 tasks, 38 models).">
+  </a>
 </p>
 
 TabBioMed compares tabular models on 94 datasets across eight biomedical domains. It covers classification and regression, from clinical tables to high-dimensional omics data.
