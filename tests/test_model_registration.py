@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -6,6 +8,7 @@ import numpy as np
 from sklearn.dummy import DummyRegressor
 
 import tabbiomed.models as models
+from tabbiomed.models.__main__ import main as list_model_command
 from tabbiomed.models.base_model import BaseModel
 
 
@@ -154,6 +157,25 @@ class ModelRegistration(unittest.TestCase):
         self.assertNotIn("Other", models.all_models)
         with self.assertRaises(ValueError):
             models.register_model("../Other", ExampleRegressor, hpo_enabled=False)
+
+    def test_model_listing_filters_built_in_and_custom_execution_modes(self):
+        models.register_model(
+            "RemoteExample", ExampleRegressor, hpo_enabled=False, execution="api"
+        )
+        self.assertEqual(models.get_model_spec("LinearModel").execution, "local")
+        with self.assertRaisesRegex(ValueError, "Unsupported model execution"):
+            models.register_model(
+                "Other", ExampleRegressor, hpo_enabled=False, execution="remote"
+            )
+        output = StringIO()
+        with redirect_stdout(output):
+            list_model_command(["list", "--execution", "api"])
+        listed = dict(line.split("\t") for line in output.getvalue().splitlines())
+        self.assertTrue(
+            {"TabPFN-4", "TabPFN-4-Thinking", "RemoteExample"} <= listed.keys()
+        )
+        self.assertEqual(set(listed.values()), {"api"})
+        self.assertNotIn("LinearModel", listed)
 
 
 if __name__ == "__main__":

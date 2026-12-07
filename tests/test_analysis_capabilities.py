@@ -13,6 +13,25 @@ from tabbiomed.analysis.studies import a100, failures, hpo_sensitivity, pretrain
 
 
 class AnalysisCapabilities(unittest.TestCase):
+    def test_feature_limit_appears_in_the_failure_table(self):
+        report = {"default": {"failure": {"reason": "feature_limit_exceeded"}}}
+        cause, _, _ = failures.variant_failure(report, "default", "log_loss", 0)
+        variants = pd.DataFrame([{
+            "model": "TabPFN-4",
+            "domain": "Genomics",
+            "variant": "default",
+            "completed": False,
+            "cause": cause,
+        }])
+        by_domain = failures.failure_table(variants, "domain")
+        self.assertEqual(by_domain.feature_limit_exceeded.tolist(), [1])
+        selected = pd.DataFrame(
+            [dict(model="TabPFN-4", hpo_enabled=False, metric_value=np.nan)]
+        )
+        table = failures.tables_latex(selected, variants, pd.DataFrame(), by_domain)
+        self.assertIn(r"\makecell{Feature\\limit}", table)
+        self.assertIn("Genomics & 1/1 & 0 & 0 & 0 & 0 & 1 & 0", table)
+
     def rows(self):
         return pd.DataFrame(
             [

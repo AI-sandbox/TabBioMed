@@ -8,6 +8,7 @@ import re
 
 
 TASKS = ("binary", "classification", "regression", "multiregression")
+MODEL_EXECUTIONS = ("local", "api")
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class ModelSpec:
     gpu: bool
     requires_separate_env: bool = False
     recommended_configs: object = None
+    execution: str = "local"
 
 
 _registry = {}
@@ -43,6 +45,7 @@ def register_model(
     gpu=False,
     requires_separate_env=False,
     recommended_configs=None,
+    execution="local",
 ):
     """Register a BaseModel subclass or a ``module:Class`` import path."""
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*", name):
@@ -52,6 +55,8 @@ def register_model(
         raise ValueError(f"Model or alias is already registered: {name}")
     if not tasks or not set(tasks) <= set(TASKS):
         raise ValueError(f"Unsupported model tasks: {tasks}")
+    if execution not in MODEL_EXECUTIONS:
+        raise ValueError(f"Unsupported model execution: {execution!r}")
     if hpo_enabled and search_space is None:
         raise ValueError("Tunable models require a search space")
     if recommended_configs is not None and (
@@ -67,7 +72,7 @@ def register_model(
     _registry[name] = ModelSpec(
         name, model_class, deepcopy(search_space), tuple(tasks), hpo_enabled,
         gpu=bool(gpu), requires_separate_env=bool(requires_separate_env),
-        recommended_configs=recommended_configs,
+        recommended_configs=recommended_configs, execution=execution,
     )
     _aliases.update({_key(alias): name for alias in names})
     all_models.append(name)
@@ -86,6 +91,16 @@ def model_name_map(name):
 
 def get_model_spec(name):
     return _registry[model_name_map(name)]
+
+
+def model_specs(names=None, *, execution=None):
+    """List registered model specs, optionally filtered by execution mode."""
+    if execution is not None and execution not in MODEL_EXECUTIONS:
+        raise ValueError(f"Unsupported model execution: {execution!r}")
+    specs = map(get_model_spec, all_models if names is None else names)
+    return tuple(
+        spec for spec in specs if execution is None or spec.execution == execution
+    )
 
 
 def str2model(name):
@@ -211,6 +226,24 @@ register_model(
     hpo_enabled=False,
     gpu=True,
     requires_separate_env=True,
+)
+register_model(
+    "TabPFN-4",
+    "tabbiomed.models.tabpfn4:TabPFN4",
+    aliases=("tabpfn4",),
+    hpo_enabled=False,
+    gpu=False,
+    requires_separate_env=True,
+    execution="api",
+)
+register_model(
+    "TabPFN-4-Thinking",
+    "tabbiomed.models.tabpfn4:TabPFN4Thinking",
+    aliases=("tabpfn4-thinking",),
+    hpo_enabled=False,
+    gpu=False,
+    requires_separate_env=True,
+    execution="api",
 )
 
 for _name, _class, _names in (

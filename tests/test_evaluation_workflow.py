@@ -1,7 +1,9 @@
 import fcntl
 import json
 from pathlib import Path
+import sys
 import tempfile
+from textwrap import dedent
 import unittest
 from unittest.mock import patch
 
@@ -139,6 +141,57 @@ class EvaluationWorkflow(unittest.TestCase):
         )
         return dataset, metadata, directory
 
+    def test_hosted_versions_in_raw_and_public_results(self):
+        for cv in (False, True):
+            with self.subTest(cv=cv), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                dataset, metadata, data = self.make_dataset(root, cv)
+                # The training subprocess imports the client independently.
+                (root / "tabpfn_client.py").write_text(dedent("""\
+                    import numpy as np
+
+                    class TabPFNRegressor:
+                        def __init__(self, **kwargs):
+                            pass
+
+                        def fit(self, X, y):
+                            self.mean = y.mean()
+
+                        def predict(self, X):
+                            self._last_meta = {"package_version": f"build-{int(X[0, 0])}"}
+                            return np.full(len(X), self.mean)
+
+                    TabPFNClassifier = TabPFNRegressor
+                """))
+                with patch.object(sys, "path", [str(root), *sys.path]):
+                    run = run_dataset(
+                        dataset, metadata, model="tabpfn4", data_directory=data,
+                        output=root / "raw",
+                    )
+                raw_path = run / "report.json"
+                raw = json.loads(raw_path.read_text())
+                self.assertEqual(raw["execution"], "api")
+                if not cv:
+                    del raw["execution"]
+                    raw_path.write_text(json.dumps(raw))
+                public = root / "results"
+                consolidate(run / "manifest.json", public, execute=True)
+                exported = public / "TabPFN-4" / dataset.name
+                for artifact in ("report.json", "timing.json"):
+                    document = json.loads((exported / artifact).read_text())
+                    self.assertEqual(document["execution"], "api")
+                for directory in (run, exported):
+                    report = json.loads((directory / "report.json").read_text())
+                    self.assertEqual(report["status"], "complete")
+                    units = report["cv_fold_metrics"] if cv else [report]
+                    splits = dataset.split_indices.get("cv_folds", [dataset.split_indices])
+                    for unit, split in zip(units, splits, strict=True):
+                        first_feature = dataset.X[split["test"][0], 0]
+                        self.assertEqual(
+                            unit["default"]["hosted_package_versions"],
+                            [f"build-{int(first_feature)}"],
+                        )
+
     def check_default_workflow(self, cv):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -180,6 +233,7 @@ class EvaluationWorkflow(unittest.TestCase):
             self.assertEqual(preparations, [6] * count)
             report = json.loads((directory / "report.json").read_text())
             self.assertEqual(report["status"], "complete")
+            self.assertEqual(report["execution"], "local")
             self.assertFalse(report["hpo_enabled"])
             units = report["cv_fold_metrics"] if cv else [report]
             self.assertEqual(len(units), count)

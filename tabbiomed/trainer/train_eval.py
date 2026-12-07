@@ -187,7 +187,10 @@ def train(
             )
             test_inference_wall_time_seconds = test_res.inference_wall_time_seconds
             test_metrics = test_res.metrics
-            test_preds.append({"y_pred": test_res.y_pred, "y_proba": test_res.y_proba})
+            prediction = {"y_pred": test_res.y_pred, "y_proba": test_res.y_proba}
+            if hasattr(model, "get_test_result_metadata"):
+                prediction["report_metadata"] = model.get_test_result_metadata()
+            test_preds.append(prediction)
         else:
             test_metrics = {}
             test_preds.append({"y_pred": None, "y_proba": None})
