@@ -36,6 +36,8 @@ preparing jobs. The same module must be importable on compute nodes. Set
 `hpo_enabled=False` and omit `search_space` for a Default-only model. Set `gpu=True` for GPU job resources. Model names
 and aliases are unique. The benchmark records the parameters and predictions
 using the same output schema for built-in and registered models.
+For a finite dataset-specific search, a `recommended_configs(dataset)` callback
+can supply an ordered list of configurations to evaluate once each.
 
 Set `requires_separate_env=True` when a model needs its own Python environment.
 Select it explicitly with `--models` and pass that environment's interpreter
@@ -54,6 +56,15 @@ TabPFN-Wide requires a separate environment because its TabPFN dependency differ
 from the TabPFNv2.5 and RealTabPFNv2.5 wrappers. Use its optional installation group
 in that environment, then select its Python executable when preparing Slurm jobs.
 
+### TabOmics v2.5
+
+Install with `uv pip install -e ".[tabomics]"`. `TabOmicsv2.5x1` and
+`TabOmicsv2.5x8` run frozen classification without HPO, with one and eight
+ensemble members. The final fit uses the combined training and validation rows.
+Above ten classes they use `tabpfn-extensions` error-correcting output codes,
+which require `SCIPY_ARRAY_API=1` before Python starts. The checkpoint comes from
+`lbotecur/tabomics-v2.5` at revision `5b80160242101a612158820852125b2fb95940ea`.
+
 ### Causilo 1.5
 
 `Causilo-1.5` uses the default package configuration and `Causilo-1.5-Light` requests one estimator.
@@ -61,8 +72,7 @@ Both run without HPO, fit on the full official training and validation pool,
 and score the held-out test rows. The Causilo runtime uses one estimator per
 code row for classification with more than ten classes. Both entries pass the
 stored feature arrays directly, including numeric category codes and missing
-values. Multi-target regression fits one regressor per
-target. 
+values. Multi-target regression fits one regressor per target.
 
 Install the public Causilo 1.5.1 release in its own environment with
 `uv pip install -e ".[causilo]"`. Its loader pins both checkpoints on Hugging Face
@@ -135,3 +145,38 @@ The classifier and regressor checkpoints for each size come from
 Set `HF_HOME` to share downloads between jobs. GPU inference uses float16
 autocast and caches the fitted context in host memory. Regression reports the
 mean of the predicted quantiles and fits a separate model for each target.
+
+### GeneICL
+
+Install GeneICL v1.1.0 with `uv pip install -e ".[geneicl]"`. Default is the
+upstream Fast configuration: all genes, PCA whitening exponent `0.5`, and the joint
+class readout (one-vs-rest above ten classes), averaging the plain and
+gene-weighted input views. HPO evaluates each remaining combination of whitening
+exponent (`0.25`, `0.5`, `0.75`), gene set (all genes, or the 5,000 highest-variance
+genes when the dataset has more), and the class readouts eligible for its number
+of classes, once each. It selects one configuration on validation rather than
+blending configurations as upstream Normal mode does. The final fit uses the
+combined training and validation rows as support. Classification and regression
+use the frozen seed-0 checkpoints `C20RFbal_s0.pt` and `R20RFs20Yv_s0.pt` from
+`BoevaLab/GeneICL` at commit `5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f`.
+
+### LimiX-2-1016
+
+Install `uv pip install -e '.[limix]'` in a separate Python 3.12 environment.
+This installs `ldm-limix==2.0.0`. The 94-dataset benchmark used upstream
+revision `a917fa052eb637db98318b65712def280055ec34`.
+
+LimiX runs the 32-member no-retrieval ensemble with the pinned
+`stable-ai/LimiX-2-1016` checkpoint and no HPO. Above 10 training classes,
+it uses output coding from `tabpfn-extensions`. When the training context
+exceeds 10 million cells, it selects up to 500 features by F-score and
+samples up to 30,000 rows within that budget.
+
+### Seldon
+
+Install `uv pip install -e '.[seldon]'` in a separate environment and select
+`Seldon` or `Seldon-Mini`. Both use the task-specific defaults in
+`neuralk-oss==0.4.0`. Accept the terms for `Neuralk-AI/seldon` and
+`Neuralk-AI/seldon-mini` before downloading their weights. Seldon uses eight
+ensemble members for classification and four for regression. Seldon-Mini uses
+four for both. Each runs without HPO.

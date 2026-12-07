@@ -44,14 +44,22 @@ analysis = [
 trees = ["xgboost==3.2.0", "lightgbm==4.5.0", "catboost==1.2.8"]
 neural = ["pytabkit==1.7.3", "tabm==0.0.3", "rtdl-num-embeddings==0.0.12"]
 pfns = ["tabpfn==6.4.1", "tabpfn-extensions==0.2.2", "kditransform==1.2.0"]
+tabomics = ["tabomics @ git+https://github.com/lbotecur/tabomics.git@0a8984fa0c47a2ecdcbbc80fdf4c4a92a456d712", "tabpfn-extensions==0.2.2"]
 tabpfn3 = ["tabpfn==8.4.0"]
 tabpfn35 = ["tabpfn==9.2.0"]
 tabpfn4 = ["tabpfn-client==0.11.2", "httpx[socks]"]
+limix = [
+    "torch==2.9.1 ; python_version >= '3.12'",
+    "ldm-limix==2.0.0 ; python_version >= '3.12'",
+    "tabpfn-extensions[many_class]==0.6.1 ; python_version >= '3.12'",
+]
 tabicl = ["tabicl==2.0.2"]
 tabdpt = ["tabdpt==1.1.12"]
+geneicl = ["geneicl==1.1.0"]
 hyperfast = ["hyperfast==1.1.1"]
 iltm = ["iltm==0.1.6"]
 kumo = ["structured-data-models==0.3.0"]
+seldon = ["neuralk-oss==0.4.0"]
 kernels = ["neo-ls-svm==0.3.0"]
 xrfm = ["xrfm[cu12]==0.4.3", "kermac[cu12]==0.1.4", "cuda-core[cu12]==0.4.2", "nvidia-cuda-cccl==13.0.85"]
 tabpfn-wide = ["tabpfnwide==0.3.0", "tabpfn==8.0.3", "tabpfn-extensions==0.4.2", "kditransform==1.2.0"]
@@ -77,12 +85,17 @@ tabbiomed = ["configs/*", "configs/**/*", "data/curation/*.sh", "resources/**/*"
 
 [tool.uv]
 conflicts = [
+    [{ extra = "limix" }, { extra = "tabpfn-wide" }],
+    [{ extra = "limix" }, { extra = "causilo" }],
+    [{ extra = "limix" }, { extra = "pfns" }],
+    [{ extra = "limix" }, { extra = "tabomics" }],
     [
         { extra = "pfns" },
         { extra = "tabpfn-wide" },
         { extra = "tabpfn3" },
         { extra = "tabpfn35" },
     ],
+    [{ extra = "kumo" }, { extra = "seldon" }],
     [
         { extra = "analysis" },
         { extra = "curation-singlecell" },

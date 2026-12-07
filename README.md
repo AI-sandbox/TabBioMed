@@ -1,4 +1,8 @@
-<p align="center"><img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed logo"></p>
+<p align="center">
+  <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">
+    <img src="docs/assets/logo_banner.png" width="830" alt="TabBioMed live leaderboard">
+  </a>
+</p>
 
 <h1 align="center">TabBioMed: A Large-Scale Benchmark for<br>Biomedical Tabular Learning</h1>
 
@@ -8,6 +12,13 @@
   <a href="https://arxiv.org/abs/2611.23779">📄 Read the paper on arXiv</a> &nbsp;·&nbsp;
   <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">🏆 Live leaderboard</a> &nbsp;·&nbsp;
   <a href="https://huggingface.co/datasets/TabBioMed/TabBioMed">🤗 Datasets</a>
+</p>
+
+<p align="center">
+  <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">
+    <img src="docs/assets/biomedical-domain-scope.png" width="896"
+         alt="Drug Discovery (13 tasks, 33 models). Clinical and Healthcare (22 tasks, 37 models). Genomics (14 tasks, 33 models). Metabolomics (10 tasks, 33 models). Proteomics (11 tasks, 33 models). Systems Biology (5 tasks, 37 models). Single-Cell (10 tasks, 33 models). Transcriptomics (9 tasks, 38 models).">
+  </a>
 </p>
 
 TabBioMed compares tabular models on 94 datasets across eight biomedical domains. It covers classification and regression, from clinical tables to high-dimensional omics data.
@@ -30,14 +41,18 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `trees` | XGBoost, LightGBM, CatBoost |
 | `neural` | RealMLP, TabM |
 | `pfns` | TabPFNv2.5, RealTabPFNv2.5 |
+| `tabomics` | TabOmicsv2.5x1, TabOmicsv2.5x8 |
 | `tabpfn3` | TabPFN-3, in a separate environment |
 | `tabpfn35` | TabPFN-3.5, in a separate environment |
 | `tabpfn4` | TabPFN-4 and TabPFN-4-Thinking, hosted by Prior Labs and authenticated with `TABPFN_TOKEN` |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
+| `limix` | LimiX-2-1016 (Python 3.12 or newer, separate environment) |
+| `seldon` | Seldon and Seldon-Mini, in a separate GPU environment |
 | `kernels` | NeoLsSVM |
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
+| `geneicl` | GeneICL |
 
 TabPFN-Wide uses a different TabPFN version. Install it in its own environment.
 
@@ -63,7 +78,7 @@ The dataset guide also documents how the released tables were built from the ori
 
 ## Evaluation
 
-Each run evaluates one model on a dataset's fixed split or all five stored outer folds. For Tuned results, the runner compares the default configuration and up to 100 sampled configurations using validation scores. iLTM uses its 25 recommended configurations. LinearModel and NeoLsSVM run with defaults only. The [evaluation guide](docs/evaluation.md#validation-and-refitting) explains refits, failed trials and the 25, 50, 100 and 200 trial comparisons.
+Each run evaluates one model on a dataset's fixed split or all five stored outer folds. Default-only models skip hyperparameter tuning. For Tuned results, the runner uses validation scores to compare the default configuration with up to 100 sampled or recommended configurations. The [evaluation guide](docs/evaluation.md#validation-and-refitting) explains refits, failed trials and the 25, 50, 100 and 200 trial comparisons.
 
 ### Quick check
 
@@ -88,7 +103,7 @@ tabbiomed jobs submit --directory jobs/pima
 tabbiomed jobs submit --directory jobs/pima --execute
 ```
 
-Select TabPFN-Wide explicitly and use its environment's Python when preparing its jobs. See the [Slurm guide](docs/evaluation.md#slurm) for GPU partitions and array settings.
+For models that require a separate environment, pass the model name with `--models` and that environment's Python executable with `--python` when preparing jobs. See the [Slurm guide](docs/evaluation.md#slurm) for GPU partitions and array settings.
 
 ## Consolidate your runs
 

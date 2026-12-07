@@ -2,7 +2,9 @@
   "exclude_from_expected_benchmark": [],
   "regression_optional_missing_models": [
     "HyperFast",
-    "TabPFN-Wide"
+    "TabPFN-Wide",
+    "TabOmicsv2.5x1",
+    "TabOmicsv2.5x8"
   ],
   "model_family": {
     "DecisionTree": "Tree-based",
@@ -15,6 +17,8 @@
     "LassoModel": "Baselines",
     "RidgeModel": "Baselines",
     "ElasticNet": "Baselines",
+    "Seldon": "Foundation models",
+    "Seldon-Mini": "Foundation models",
     "Kumo-Tabular": "Foundation models",
     "Kumo-Tabular-Medium": "Foundation models",
     "Kumo-Tabular-Small": "Foundation models",
@@ -31,9 +35,13 @@
     "TabPFN-4-Thinking": "Foundation models",
     "TabPFN-Wide": "Foundation models",
     "RealTabPFNv2.5": "Foundation models",
+    "GeneICL": "Foundation models",
     "TabICLv2": "Foundation models",
     "TabDPT": "Foundation models",
+    "TabOmicsv2.5x1": "Foundation models",
+    "TabOmicsv2.5x8": "Foundation models",
     "HyperFast": "Foundation models",
+    "LimiX-2-1016": "Foundation models",
     "iLTM": "Foundation models",
     "Causilo-1.5": "Foundation models",
     "Causilo-1.5-Light": "Foundation models"
