@@ -35,6 +35,14 @@
       "tabpfn-v2-classifier-v2_default.ckpt": "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49"
     }
   },
+  "tabomics_2_5": {
+    "repo_id": "lbotecur/tabomics-v2.5",
+    "revision": "5b80160242101a612158820852125b2fb95940ea",
+    "sha256": {
+      "config.json": "7b3c1760ba105e0ec690a3a3aad2110706298b9143de13d4dedbb9a226d08189",
+      "model.safetensors": "9d3d93560f029dea44678a387c3fdd03776ea95ebf3e59861829b2f974f4dac7"
+    }
+  },
   "tabpfn_wide": {
     "urls": {
       "tabpfn-wide-v2-1.5k-nocat.pt": "https://raw.githubusercontent.com/not-a-feature/TabPFN-Wide/27376d31b169afa01d4bf8e0cdaf0d01489caba6/tabpfnwide/models/tabpfn-wide-v2-1.5k-nocat.pt",
@@ -53,12 +61,30 @@
       "tabpfn-wide-v2-8k.pt": "cc507c6e369d01dab4b843354b5967111170baa554d0f4695f8d1d1c943f6102"
     }
   },
+  "geneicl": {
+    "urls": {
+      "C20RFbal_s0.pt": "https://raw.githubusercontent.com/BoevaLab/GeneICL/5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f/geneicl/checkpoints/C20RFbal_s0.pt",
+      "R20RFs20Yv_s0.pt": "https://raw.githubusercontent.com/BoevaLab/GeneICL/5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f/geneicl/checkpoints/R20RFs20Yv_s0.pt"
+    },
+    "sha256": {
+      "C20RFbal_s0.pt": "50aba0534331e081a4ad3169b31477d78cb1189e63289f5ae8b1a10455e1629f",
+      "R20RFs20Yv_s0.pt": "326fc5968ffe50e615d22ad44a329846ab2f6c02de76829586926460d65b74d0"
+    }
+  },
   "hyperfast": {
     "urls": {
       "hyperfast.ckpt": "https://ndownloader.figshare.com/files/43484094"
     },
     "sha256": {
       "hyperfast.ckpt": "a972580b96a00e11954f604f4544f2c6d46dbfdc98462c213c93ec332b4334ed"
+    }
+  },
+  "tabpfn_3": {
+    "repo_id": "Prior-Labs/tabpfn_3",
+    "revision": "24a16a89d245878b846555110985634aa2e656d7",
+    "sha256": {
+      "tabpfn-v3-classifier-v3_default.ckpt": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988",
+      "tabpfn-v3-regressor-v3_default.ckpt": "311ce18d97e9533d8585eaadafe040fbdd8070533209ed8696641dadc97a7301"
     }
   },
   "tabpfn_3_5": {

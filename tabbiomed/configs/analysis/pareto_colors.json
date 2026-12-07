@@ -1,5 +1,6 @@
 {
   "CatBoost": "#278502",
+  "GeneICL": "#d48b00",
   "DecisionTree": "#7b62b8",
   "ElasticNet": "#e4c1ff",
   "Kumo-Tabular": "#006d63",
@@ -19,7 +20,10 @@
   "SVM": "#440164",
   "TabDPT": "#fc54e1",
   "TabICLv2": "#58f823",
+  "TabOmicsv2.5x1": "#e66b00",
+  "TabOmicsv2.5x8": "#aa3200",
   "TabM": "#ffac97",
+  "TabPFN-3": "#bb7500",
   "TabPFNv2.5": "#80057c",
   "TabPFN-3.5": "#009E73",
   "XGBoost": "#6a0cce",
