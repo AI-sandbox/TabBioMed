@@ -134,3 +134,15 @@ blending configurations as upstream Normal mode does. The final fit uses the
 combined training and validation rows as support. Classification and regression
 use the frozen seed-0 checkpoints `C20RFbal_s0.pt` and `R20RFs20Yv_s0.pt` from
 `BoevaLab/GeneICL` at commit `5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f`.
+
+### LimiX-2-1016
+
+Install `uv pip install -e '.[limix]'` in a separate Python 3.12 environment.
+This installs `ldm-limix==2.0.0`. The 94-dataset benchmark used upstream
+revision `a917fa052eb637db98318b65712def280055ec34`.
+
+LimiX runs the 32-member no-retrieval ensemble with the pinned
+`stable-ai/LimiX-2-1016` checkpoint and no HPO. Above 10 training classes,
+it uses output coding from `tabpfn-extensions`. When the training context
+exceeds 10 million cells, it selects up to 500 features by F-score and
+samples up to 30,000 rows within that budget.

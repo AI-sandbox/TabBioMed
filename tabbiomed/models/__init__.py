@@ -239,4 +239,13 @@ register_model(
     hpo_enabled=True,
 )
 
+register_model(
+    "LimiX-2-1016",
+    "tabbiomed.models.model_definitions.limix:LimiX2",
+    aliases=("limix",),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
 BENCHMARK_MODELS = tuple(all_models)
