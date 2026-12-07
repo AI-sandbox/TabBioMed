@@ -1,0 +1,10 @@
+pca_whiten:
+  type: categorical
+  choices: [0.25, 0.5, 0.75]
+gene_limit:
+  type: categorical
+  choices: [null, 5000]
+class_readout:
+  type: categorical
+  choices: [native, ovr, ovo]
+  objectives: [binary, classification]

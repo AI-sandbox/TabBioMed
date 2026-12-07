@@ -65,7 +65,9 @@ class OptunaSweep:
         self.model_args = model_args
         self.metric = metric
         self.config = config
-        self.recommended_configs = get_recommended_model_configs(model_name)
+        self.recommended_configs = get_recommended_model_configs(
+            model_name, getattr(model_args, "dataset", None)
+        )
         self.seed = seed
         self.model_name = model_name
         self.trial_reports = []

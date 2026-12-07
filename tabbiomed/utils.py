@@ -71,9 +71,14 @@ def load_yaml_config(path: str) -> dict:
         raise FileNotFoundError(f"Config file not found at {path}")
 
 
-def update_n_trials(config: dict, model_name: str) -> dict:
+def update_n_trials(config: dict, model_name: str, dataset=None) -> dict:
     config_copy = deepcopy(config)
-    from .models import NO_HPO_MODELS, get_recommended_model_configs, model_name_map
+    from .models import (
+        NO_HPO_MODELS,
+        get_model_spec,
+        get_recommended_model_configs,
+        model_name_map,
+    )
 
     if model_name_map(model_name) in NO_HPO_MODELS:
         config_copy["n_trials"] = 0
@@ -87,14 +92,17 @@ def update_n_trials(config: dict, model_name: str) -> dict:
             raise ValueError(
                 "n_trials in config must be an integer or 'inf' for unlimited trials"
             )
-    recommended_configs = get_recommended_model_configs(model_name)
+    recommended_configs = get_recommended_model_configs(model_name, dataset)
     if recommended_configs is not None:
+        count = len(recommended_configs)
         limit = config_copy["n_trials"]
-        config_copy["n_trials"] = (
-            len(recommended_configs)
-            if limit is None
-            else min(limit, len(recommended_configs))
-        )
+        config_copy["n_trials"] = count if limit is None else min(limit, count)
+        trajectory_limit = config_copy.get("trajectory_n_trials")
+        if (
+            get_model_spec(model_name).recommended_configs is not None
+            and type(trajectory_limit) is int
+        ):
+            config_copy["trajectory_n_trials"] = min(trajectory_limit, count)
         return config_copy
     search_space_dir = config_copy.get(
         "search_space_dir",
