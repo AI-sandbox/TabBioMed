@@ -43,6 +43,13 @@ Set `requires_separate_env=True` when a model needs its own Python environment.
 Select it explicitly with `--models` and pass that environment's interpreter
 with `--python` when preparing Slurm jobs.
 
+Set `execution="api"` when the wrapper sends fitting or prediction inputs to a
+hosted service. Models that run on the benchmark machine use the default
+`execution="local"`, including models that download checkpoints. Use
+`tabbiomed models list --model-module my_models.registration` to inspect your
+model alongside the built-ins, or `model_specs(execution="api")` from
+`tabbiomed.models` to select hosted models in Python.
+
 TabPFN and RealTabPFN download their explicitly selected v2.5 checkpoints from
 `Prior-Labs/tabpfn_2_5`. TabPFN-Wide downloads its v0.3.0 author release and the
 explicit v2 base checkpoint. Source revisions and weight identities are pinned in
@@ -103,7 +110,7 @@ It uses the pinned v3.5 checkpoint, the library's ensemble and preprocessing
 defaults, and the benchmark seed. The final fit uses the combined training and
 validation rows. Multi-output regression fits one regressor per target.
 
-### TabPFN-4
+### TabPFN-4 and TabPFN-4-Thinking (Hosted API)
 
 Install `uv pip install -e '.[tabpfn4]'` and export your Prior Labs API key as
 `TABPFN_TOKEN` in the shell that starts the run or submits the Slurm job.
@@ -112,10 +119,12 @@ Use the same names with `--models` when preparing Slurm jobs. Reports and result
 directories use `TabPFN-4` and `TabPFN-4-Thinking`, respectively.
 
 The runner sends training features, training targets and test features to Prior
-Labs. It uses the benchmark seed and the hosted `v4_default` model with four
-estimators. Thinking enables extra compute during fitting at the default
-`medium` effort and records the service's fit and prediction timings for each
-target. The runner passes declared categorical column indices
+Labs. Fit and prediction times include the service requests and reflect hosted
+wall-clock performance. Use local model timings to compare compute on the
+benchmark machine. The runner uses the benchmark seed and the hosted
+`v4_default` model with four estimators. Thinking enables extra compute during
+fitting at the default `medium` effort and records the service's fit and prediction
+timings for each target. The runner passes declared categorical column indices
 and lets the service infer them when the list is empty. The wrapper allows
 inputs beyond the model's pretraining range, subject to the API's hard limits.
 Classification uses one set of probabilities for both labels and metrics.
@@ -123,7 +132,8 @@ Multi-output regression uses one regressor per target. Each scored split records
 `hosted_package_versions` in its default result. Entries follow target order and
 come from each estimator's last prediction response. A null entry means the API
 omitted the version.
-Slurm requires explicit model selection and schedules CPU jobs for every dataset.
+Select these models by name or with `--execution api`. Slurm schedules CPU jobs
+for the client on every dataset.
 Each fit uses the full feature set. If the client or service rejects a fit,
 the raw evaluation report records the error. When the client rejects the number
 of training columns, the consolidated report records `feature_limit_exceeded`

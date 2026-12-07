@@ -44,7 +44,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `tabomics` | TabOmicsv2.5x1, TabOmicsv2.5x8 |
 | `tabpfn3` | TabPFN-3, in a separate environment |
 | `tabpfn35` | TabPFN-3.5, in a separate environment |
-| `tabpfn4` | TabPFN-4 and TabPFN-4-Thinking, hosted by Prior Labs and authenticated with `TABPFN_TOKEN` |
+| `tabpfn4` | TabPFN-4 and TabPFN-4-Thinking (**Hosted API** via Prior Labs, authenticated with `TABPFN_TOKEN`) |
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
 | `limix` | LimiX-2-1016 (Python 3.12 or newer, separate environment) |
@@ -80,6 +80,11 @@ The dataset guide also documents how the released tables were built from the ori
 
 Each run evaluates one model on a dataset's fixed split or all five stored outer folds. Default-only models skip hyperparameter tuning. For Tuned results, the runner uses validation scores to compare the default configuration with up to 100 sampled or recommended configurations. The [evaluation guide](docs/evaluation.md#validation-and-refitting) explains refits, failed trials and the 25, 50, 100 and 200 trial comparisons.
 
+Hosted API models use the same evaluation splits and metrics. Their fit and
+prediction times include requests to the hosted service. Use local models for
+comparisons of compute on the benchmark machine. Run `tabbiomed models list`
+to see each model's execution mode, or add `--execution api` or `--execution local`.
+
 ### Quick check
 
 To check that TabBioMed is working, try a CPU baseline on Pima Diabetes. The first command downloads the dataset, and the second evaluates `LinearModel`.
@@ -104,6 +109,10 @@ tabbiomed jobs submit --directory jobs/pima --execute
 ```
 
 For models that require a separate environment, pass the model name with `--models` and that environment's Python executable with `--python` when preparing jobs. See the [Slurm guide](docs/evaluation.md#slurm) for GPU partitions and array settings.
+
+Use `jobs prepare --execution local` to exclude API models from a plan, including
+from an explicit `--models` list. Use `--execution api` to prepare a hosted-only
+plan in an environment with the selected model dependencies.
 
 ## Consolidate your runs
 

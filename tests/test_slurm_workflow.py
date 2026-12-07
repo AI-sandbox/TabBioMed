@@ -92,6 +92,35 @@ class SlurmWorkflow(unittest.TestCase):
             tasks = json.loads((root / "explicit" / "manifest.json").read_text())["tasks"]
             self.assertEqual({task["model"] for task in tasks}, separate)
 
+    def test_execution_filter_controls_explicit_and_automatic_selection(self):
+        candidates = ["RandomForest", "TabPFN-4", "TabPFN-4-Thinking"]
+        cases = (
+            (None, None, [("RandomForest", "local")]),
+            (
+                None, candidates,
+                [(name, get_model_spec(name).execution) for name in candidates],
+            ),
+            ("local", ["rf", "tabpfn4"], [("RandomForest", "local")]),
+            ("api", None, [(name, "api") for name in candidates[1:]]),
+            ("api", ["rf", "tabpfn4"], [("TabPFN-4", "api")]),
+        )
+        for execution, selection, expected in cases:
+            with self.subTest(execution=execution, selection=selection):
+                with tempfile.TemporaryDirectory() as temporary, patch(
+                    "tabbiomed.slurm.all_models", candidates
+                ):
+                    prepare(
+                        temporary,
+                        models=selection,
+                        datasets=["pima_diabetes"],
+                        execution=execution,
+                    )
+                    manifest = json.loads((Path(temporary) / "manifest.json").read_text())
+                    self.assertEqual(
+                        [(task["model"], task["execution"]) for task in manifest["tasks"]],
+                        expected,
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

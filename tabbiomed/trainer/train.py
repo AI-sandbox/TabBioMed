@@ -124,6 +124,7 @@ def run_dataset(
     directory.mkdir(parents=True, exist_ok=False)
     report = dict(
         model=model,
+        execution=spec.execution,
         dataset=dataset.name,
         seed=seed,
         gpu=gpu,

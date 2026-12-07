@@ -8,7 +8,7 @@ import shlex
 import subprocess
 import sys
 
-from .models import all_models, get_model_spec, model_name_map
+from .models import MODEL_EXECUTIONS, all_models, model_name_map, model_specs
 from .profiles import (
     PROFILES,
     PCA_MODELS,
@@ -36,6 +36,7 @@ def prepare(
     config=None,
     throttle=None,
     profile="main",
+    execution=None,
 ):
     if model_module:
         importlib.import_module(model_module)
@@ -50,9 +51,9 @@ def prepare(
         if profile == "main" or entry["metadata"]["num_features"] > PCA_MIN_FEATURES
     ]
     datasets = list(eligible if datasets is None else datasets)
-    if models is None:
-        candidates = PCA_MODELS if profile == "pca500" else all_models
-        models = [name for name in candidates if not get_model_spec(name).requires_separate_env]
+    automatic_selection = models is None
+    if automatic_selection:
+        models = PCA_MODELS if profile == "pca500" else all_models
     models = [model_name_map(name) for name in models]
     unknown = set(datasets) - set(scope)
     if unknown:
@@ -65,13 +66,20 @@ def prepare(
     if (directory / "manifest.json").exists():
         raise FileExistsError("Use a new job directory for a new plan")
     tasks = []
-    for model in models:
-        supported = get_model_spec(model).tasks
+    for spec in model_specs(models, execution=execution):
+        if automatic_selection and execution != "api" and (
+            spec.requires_separate_env or spec.execution == "api"
+        ):
+            continue
         for dataset in datasets:
-            validate_profile(profile, model, scope[dataset]["metadata"])
-            if scope[dataset]["metadata"]["task"] in supported:
+            metadata = scope[dataset]["metadata"]
+            validate_profile(profile, spec.name, metadata)
+            if metadata["task"] in spec.tasks:
                 tasks.append(
-                    dict(model=model, dataset=dataset, gpu=get_model_spec(model).gpu)
+                    dict(
+                        model=spec.name, dataset=dataset, gpu=spec.gpu,
+                        execution=spec.execution,
+                    )
                 )
     if not tasks:
         raise ValueError("No supported model/dataset pairs")
@@ -242,6 +250,10 @@ def main(argv=None):
     plan.add_argument("--directory", type=Path, required=True)
     plan.add_argument("--datasets", nargs="+")
     plan.add_argument("--models", nargs="+")
+    plan.add_argument(
+        "--execution", choices=MODEL_EXECUTIONS,
+        help="Filter models by execution mode. Selecting api opts into hosted models.",
+    )
     plan.add_argument("--data-root", default="data/processed")
     plan.add_argument("--output")
     plan.add_argument("--profile", choices=PROFILES, default="main")

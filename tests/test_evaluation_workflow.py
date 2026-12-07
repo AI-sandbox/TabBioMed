@@ -168,9 +168,19 @@ class EvaluationWorkflow(unittest.TestCase):
                         dataset, metadata, model="tabpfn4", data_directory=data,
                         output=root / "raw",
                     )
+                raw_path = run / "report.json"
+                raw = json.loads(raw_path.read_text())
+                self.assertEqual(raw["execution"], "api")
+                if not cv:
+                    del raw["execution"]
+                    raw_path.write_text(json.dumps(raw))
                 public = root / "results"
                 consolidate(run / "manifest.json", public, execute=True)
-                for directory in (run, public / "TabPFN-4" / dataset.name):
+                exported = public / "TabPFN-4" / dataset.name
+                for artifact in ("report.json", "timing.json"):
+                    document = json.loads((exported / artifact).read_text())
+                    self.assertEqual(document["execution"], "api")
+                for directory in (run, exported):
                     report = json.loads((directory / "report.json").read_text())
                     self.assertEqual(report["status"], "complete")
                     units = report["cv_fold_metrics"] if cv else [report]
@@ -223,6 +233,7 @@ class EvaluationWorkflow(unittest.TestCase):
             self.assertEqual(preparations, [6] * count)
             report = json.loads((directory / "report.json").read_text())
             self.assertEqual(report["status"], "complete")
+            self.assertEqual(report["execution"], "local")
             self.assertFalse(report["hpo_enabled"])
             units = report["cv_fold_metrics"] if cv else [report]
             self.assertEqual(len(units), count)

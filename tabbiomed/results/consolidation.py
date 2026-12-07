@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from ..models import MODEL_EXECUTIONS, get_model_spec
 from .io import copy_verified, digest, local_file, read_json, write_json
 from .predictions import validate_predictions
 from .schema import (
@@ -93,6 +94,9 @@ def prepare_evaluation(entry, base):
     source = evidence.read(report_path)
     identity = source_identity(source)
     model, dataset = registered_name(source["model"]), safe_name(source["dataset"])
+    execution = source.get("execution", get_model_spec(model).execution)
+    if execution not in MODEL_EXECUTIONS:
+        raise ValueError(f"Unsupported model execution: {execution!r}")
     if entry.get("model", model) != model or entry.get("dataset", dataset) != dataset:
         raise ValueError("Manifest model/dataset differs from its source report")
     if source.get("status") not in ("complete", "incomplete", "failed"):
@@ -133,6 +137,7 @@ def prepare_evaluation(entry, base):
     public = pick(source, REPORT_KEYS)
     public.update(
         model=model,
+        execution=execution,
         search_space=clean(identity["search_space"]),
         config={**pick(config, CONFIG_KEYS), "default_only": not hpo},
         status="complete",
@@ -307,6 +312,7 @@ def prepare_evaluation(entry, base):
         artifact_type="evaluation_timing_summary",
         schema_version=1,
         model=model,
+        execution=execution,
         dataset=dataset,
         scope=scope,
         hpo_enabled=hpo,

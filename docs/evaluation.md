@@ -55,11 +55,22 @@ tabbiomed jobs prepare --directory jobs/run1 --models RandomForest TabM --datase
 
 Every array task evaluates one complete model/dataset pair, including all outer
 folds and selected refits, with 24 hours, 10 CPUs and 128 GB RAM. GPU models
-request one GPU. Partition and GPU type are cluster-specific. Omitting models
-selects the registered benchmark models except TabPFN-Wide. Select TabPFN-Wide
-explicitly using its separate environment, or prepare its plan with `--python`
-pointing to that environment's interpreter. Additional models declare GPU needs
-through registration. `--throttle N` limits concurrent tasks per array.
+request one GPU. Partition and GPU type are cluster-specific. Without a model
+selection, preparation uses local models that support the shared environment.
+Use `--models` and `--python` for local models that need a separate environment.
+Additional models declare GPU needs through registration. `--throttle N`
+limits concurrent tasks per array.
+
+Use `--execution local` or `--execution api` to filter a plan. Both filters work
+with `--models` and `--model-module`. When `--models` is omitted, `--execution api`
+selects all registered hosted models for the profile. Prepare the plan in a
+Python environment with the selected model dependencies. To mix local and hosted
+models that share an environment, name them with `--models` and omit the filter.
+
+```bash
+tabbiomed jobs prepare --directory jobs/local --execution local --datasets pima_diabetes
+tabbiomed jobs prepare --directory jobs/api --execution api --datasets pima_diabetes
+```
 
 Review the submission commands, then submit explicitly:
 
@@ -112,8 +123,11 @@ annotated as failed. No phase annotations are exported.
 Consolidation validates input identities, stored test labels, selected parameters,
 validation scores, budgets and prediction references. It creates portable
 `<Model>/<Dataset>/report.json`, `timing.json`, predictions, labels and HPO
-sidecars. Timing split identities describe row order, split membership and groups,
-independently of NumPy file serialization. Reports keep failed outcomes explicitly. A scheduler-stopped run retains all
+sidecars. Reports and timing exports record `execution` as `local` or `api`.
+When consolidating a legacy report without this field, TabBioMed reads the mode
+from the registered model. Timing split identities describe row order, split
+membership and groups independently of NumPy file serialization. Reports keep
+failed outcomes explicitly. A scheduler-stopped run retains all
 stored outer-fold entries and any completed evaluations. Add confirmed
 `time_limit` failure evidence to its manifest before publishing unfinished
 evaluations. An incomplete CV never receives a partial aggregate test score.
