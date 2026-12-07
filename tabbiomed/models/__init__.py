@@ -248,4 +248,10 @@ register_model(
     requires_separate_env=True,
 )
 
+for _name, _class in (("Seldon", "Seldon"), ("Seldon-Mini", "SeldonMini")):
+    register_model(
+        _name, f"tabbiomed.models.model_definitions.seldon:{_class}",
+        gpu=True, hpo_enabled=False, requires_separate_env=True,
+    )
+
 BENCHMARK_MODELS = tuple(all_models)

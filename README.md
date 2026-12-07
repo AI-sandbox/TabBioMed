@@ -47,6 +47,7 @@ Install extras for the models you plan to run. For example, `uv pip install -e "
 | `tabicl`, `tabdpt`, `hyperfast`, `iltm` | TabICLv2, TabDPT, HyperFast, iLTM (one extra per model) |
 | `kumo` | Kumo-Tabular-Small, Kumo-Tabular-Medium, and Kumo-Tabular (Large), in a separate GPU environment |
 | `limix` | LimiX-2-1016 (Python 3.12 or newer, separate environment) |
+| `seldon` | Seldon and Seldon-Mini, in a separate GPU environment |
 | `kernels` | NeoLsSVM |
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
