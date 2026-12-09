@@ -190,3 +190,41 @@ Install `uv pip install -e '.[seldon]'` in a separate environment and select
 `Neuralk-AI/seldon-mini` before downloading their weights. Seldon uses eight
 ensemble members for classification and four for regression. Seldon-Mini uses
 four for both. Each runs without HPO.
+
+### LightPFN-2
+
+LightPFN-2 runs the eight-member ensemble from `lightpfn==2.0.1` with the
+benchmark seed, cached context, and the package's automatic context-row budget.
+It receives all features and uses its native training-only screen of up to 500
+features. TabBioMed supplies the categorical column mask. LightPFN handles
+missing and infinite values and learns string categories during fit. It uses
+its native classifier for binary and multiclass tasks, including its class
+hierarchies above ten classes. Regression uses the predictive mean, with a
+separate fitted regressor per target. Each Default fit uses the official
+training and validation rows and scores the held-out test partition.
+
+In a dedicated Python 3.12 environment, install the CUDA build of PyTorch
+for the target nodes before installing the model extra. The RTX A5500 setup uses
+PyTorch 2.13.0 with CUDA 12.9 and Triton 3.7.1.
+
+```bash
+uv pip install --torch-backend cu129 'torch==2.13.0+cu129'
+uv pip install -e '.[lightpfn2]'
+python -m tabbiomed.models.lightpfn2 prefetch
+```
+
+Prefetch downloads the classifier and regressor from `ueuegio/LightPFN` at
+revision `9bada8372358f06ff6db9a4e283f59c6928929ba`. Set `HF_HOME` to a
+shared location before prefetching. On a GPU node, run the synthetic warm-up
+once per GPU architecture and Triton cache. Retain its JSON output with the
+run logs for the setup time and versions. Use the same `HF_HOME` and
+`TRITON_CACHE_DIR` for the warm-up and benchmark jobs.
+
+```bash
+export HF_HUB_OFFLINE=1
+python -m tabbiomed.models.lightpfn2 warmup
+tabbiomed run --model LightPFN-2 --dataset audiology --gpu
+```
+
+For Slurm, select `--models LightPFN-2` and pass the dedicated environment's
+interpreter with `--python`. The runner measures fit and prediction after setup.
