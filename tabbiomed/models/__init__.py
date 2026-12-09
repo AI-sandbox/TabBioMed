@@ -212,6 +212,14 @@ for _name, _class in (
     )
 
 register_model(
+    "LightPFN-2",
+    "tabbiomed.models.lightpfn2:LightPFN2",
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
+register_model(
     "TabPFN-3",
     "tabbiomed.models.tabpfn3:TabPFN3",
     aliases=("tabpfn3",),
