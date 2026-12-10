@@ -58,6 +58,7 @@ tabdpt = ["tabdpt==1.1.12"]
 geneicl = ["geneicl==1.1.0"]
 hyperfast = ["hyperfast==1.1.1"]
 iltm = ["iltm==0.1.6"]
+firepfn = ["FirePFN==0.0.4 ; python_version >= '3.12'", "torch==2.9.1 ; python_version >= '3.12'"]
 lightpfn2 = ["lightpfn==2.0.1", "torch==2.13.0"]
 kumo = ["structured-data-models==0.3.0"]
 seldon = ["neuralk-oss==0.4.0"]
@@ -88,6 +89,8 @@ tabbiomed = ["configs/*", "configs/**/*", "data/curation/*.sh", "resources/**/*"
 conflicts = [
     [{ extra = "limix" }, { extra = "tabpfn-wide" }],
     [{ extra = "limix" }, { extra = "causilo" }],
+    [{ extra = "firepfn" }, { extra = "causilo" }],
+    [{ extra = "firepfn" }, { extra = "lightpfn2" }],
     [{ extra = "limix" }, { extra = "lightpfn2" }],
     [{ extra = "limix" }, { extra = "pfns" }],
     [{ extra = "limix" }, { extra = "tabomics" }],

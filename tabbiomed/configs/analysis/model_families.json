@@ -1,6 +1,7 @@
 {
   "exclude_from_expected_benchmark": [],
   "regression_optional_missing_models": [
+    "FirePFN",
     "HyperFast",
     "TabPFN-Wide",
     "TabOmicsv2.5x1",
@@ -42,6 +43,7 @@
     "TabOmicsv2.5x8": "Foundation models",
     "HyperFast": "Foundation models",
     "LimiX-2-1016": "Foundation models",
+    "FirePFN": "Foundation models",
     "LightPFN-2": "Foundation models",
     "iLTM": "Foundation models",
     "Causilo-1.5": "Foundation models",
