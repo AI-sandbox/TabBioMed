@@ -212,6 +212,15 @@ for _name, _class in (
     )
 
 register_model(
+    "FirePFN",
+    "tabbiomed.models.firepfn:FirePFN",
+    tasks=TASKS[:2],
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
+register_model(
     "LightPFN-2",
     "tabbiomed.models.lightpfn2:LightPFN2",
     hpo_enabled=False,

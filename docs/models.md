@@ -228,3 +228,32 @@ tabbiomed run --model LightPFN-2 --dataset audiology --gpu
 
 For Slurm, select `--models LightPFN-2` and pass the dedicated environment's
 interpreter with `--python`. The runner measures fit and prediction after setup.
+
+### FirePFN
+
+FirePFN 0.0.4 runs binary and multiclass classification with the released
+two-member BF16 ensemble and no HPO. The classifier receives all columns and
+uses its native training-only feature screen (up to 200 features), context
+sampling (up to 100,000 rows), and class tree above ten classes. Its DataFrame
+encoder uses TabBioMed's categorical column declarations and fits on the
+combined training and validation rows.
+
+Install the extra in a dedicated Python 3.12 environment on Linux. Prefetch the
+classifier checkpoint from `LUHAI/FirePFN` at revision
+`30bb0e95b0b1eb19ba7b746b0951c6f0933be7b6` before running offline.
+
+```bash
+uv pip install -e '.[firepfn]'
+python -m tabbiomed.models.firepfn prefetch
+```
+
+On an RTX A5500, use PyTorch 2.9.1 with CUDA 12.8 and Triton 3.5.1.
+Run the package's synthetic kernel warm-up on the benchmark GPU before timing. Use the same `HF_HOME`, `FIREPFN_KERNEL_CACHE` and `TRITON_CACHE_DIR`
+for warm-up and evaluation.
+
+```bash
+export HF_HUB_OFFLINE=1
+export PYTORCH_ALLOC_CONF=expandable_segments:True
+python -m tabbiomed.models.firepfn warmup
+tabbiomed run --model FirePFN --dataset audiology --gpu
+```
