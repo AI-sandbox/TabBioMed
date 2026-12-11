@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">
     <img src="docs/assets/biomedical-domain-scope.png" width="896"
-         alt="Drug Discovery (13 tasks, 34 models). Clinical and Healthcare (22 tasks, 38 models). Genomics (14 tasks, 34 models). Metabolomics (10 tasks, 34 models). Proteomics (11 tasks, 34 models). Systems Biology (5 tasks, 38 models). Single-Cell (10 tasks, 34 models). Transcriptomics (9 tasks, 39 models).">
+         alt="Drug Discovery (13 tasks, 34 models). Clinical and Healthcare (22 tasks, 39 models). Genomics (14 tasks, 34 models). Metabolomics (10 tasks, 34 models). Proteomics (11 tasks, 34 models). Systems Biology (5 tasks, 39 models). Single-Cell (10 tasks, 34 models). Transcriptomics (9 tasks, 40 models).">
   </a>
 </p>
 
