@@ -15,9 +15,6 @@ dependencies = [
     "pandas==2.3.3",
     "scipy==1.16.0",
     "scikit-learn==1.6.1",
-    "torch>=2.8.0",
-    "optuna==4.3.0",
-    "delu==0.0.26",
     "loguru==0.7.3",
     "PyYAML==6.0.2",
     "huggingface-hub==0.36.0",
@@ -26,12 +23,12 @@ dependencies = [
     "joblib>=1.4,<2",
     "threadpoolctl>=3,<4",
     "packaging>=24",
-    "psutil>=6,<8",
     "tqdm>=4.66,<5",
 ]
 
 [project.optional-dependencies]
-causilo = ["causilo==1.5.1", "torch==2.13.0"]
+train = ["torch>=2.8.0", "optuna==4.3.0", "delu==0.0.26", "psutil>=6,<8"]
+causilo = ["tabbiomed[train]", "causilo==1.5.1", "torch==2.13.0"]
 analysis = [
     "matplotlib==3.10.8",
     "seaborn==0.13.2",
@@ -41,34 +38,61 @@ analysis = [
     "scikit-posthocs==0.12.0",
     "Pillow==11.2.1",
 ]
-trees = ["xgboost==3.2.0", "lightgbm==4.5.0", "catboost==1.2.8"]
-neural = ["pytabkit==1.7.3", "tabm==0.0.3", "rtdl-num-embeddings==0.0.12"]
-pfns = ["tabpfn==6.4.1", "tabpfn-extensions==0.2.2", "kditransform==1.2.0"]
-tabomics = ["tabomics @ git+https://github.com/lbotecur/tabomics.git@0a8984fa0c47a2ecdcbbc80fdf4c4a92a456d712", "tabpfn-extensions==0.2.2"]
-tabpfn3 = ["tabpfn==8.4.0"]
-tabpfn35 = ["tabpfn==9.2.0"]
-tabpfn4 = ["tabpfn-client==0.11.2", "httpx[socks]"]
+trees = ["tabbiomed[train]", "xgboost==3.2.0", "lightgbm==4.5.0", "catboost==1.2.8"]
+neural = ["tabbiomed[train]", "pytabkit==1.7.3", "tabm==0.0.3", "rtdl-num-embeddings==0.0.12"]
+pfns = ["tabbiomed[train]", "tabpfn==6.4.1", "tabpfn-extensions==0.2.2", "kditransform==1.2.0"]
+tabomics = [
+    "tabbiomed[train]",
+    "tabomics @ git+https://github.com/lbotecur/tabomics.git@0a8984fa0c47a2ecdcbbc80fdf4c4a92a456d712",
+    "tabpfn-extensions==0.2.2",
+]
+tabpfn3 = ["tabbiomed[train]", "tabpfn==8.4.0"]
+tabpfn35 = ["tabbiomed[train]", "tabpfn==9.2.0"]
+tabpfn4 = ["tabbiomed[train]", "tabpfn-client==0.11.2", "httpx[socks]"]
 limix = [
+    "tabbiomed[train]",
     "torch==2.9.1 ; python_version >= '3.12'",
     "ldm-limix==2.0.0 ; python_version >= '3.12'",
     "tabpfn-extensions[many_class]==0.6.1 ; python_version >= '3.12'",
 ]
-tabicl = ["tabicl==2.0.2"]
-tabdpt = ["tabdpt==1.1.12"]
-geneicl = ["geneicl==1.1.0"]
-hyperfast = ["hyperfast==1.1.1"]
-iltm = ["iltm==0.1.6"]
-firepfn = ["FirePFN==0.0.4 ; python_version >= '3.12'", "torch==2.9.1 ; python_version >= '3.12'"]
-lightpfn2 = ["lightpfn==2.0.1", "torch==2.13.0"]
-kumo = ["structured-data-models==0.3.0"]
-seldon = ["neuralk-oss==0.4.0"]
-kernels = ["neo-ls-svm==0.3.0"]
-xrfm = ["xrfm[cu12]==0.4.3", "kermac[cu12]==0.1.4", "cuda-core[cu12]==0.4.2", "nvidia-cuda-cccl==13.0.85"]
-tabpfn-wide = ["tabpfnwide==0.3.0", "tabpfn==8.0.3", "tabpfn-extensions==0.4.2", "kditransform==1.2.0"]
+tabicl = ["tabbiomed[train]", "tabicl==2.0.2"]
+tabdpt = ["tabbiomed[train]", "tabdpt==1.1.12"]
+geneicl = ["tabbiomed[train]", "geneicl==1.1.0"]
+hyperfast = ["tabbiomed[train]", "hyperfast==1.1.1"]
+iltm = ["tabbiomed[train]", "iltm==0.1.6"]
+firepfn = [
+    "tabbiomed[train]",
+    "FirePFN==0.0.4 ; python_version >= '3.12'",
+    "torch==2.9.1 ; python_version >= '3.12'",
+]
+lightpfn2 = ["tabbiomed[train]", "lightpfn==2.0.1", "torch==2.13.0"]
+kumo = ["tabbiomed[train]", "structured-data-models==0.3.0"]
+seldon = ["tabbiomed[train]", "neuralk-oss==0.4.0"]
+kernels = ["tabbiomed[train]", "neo-ls-svm==0.3.0"]
+xrfm = [
+    "tabbiomed[train]",
+    "xrfm[cu12]==0.4.3",
+    "kermac[cu12]==0.1.4",
+    "cuda-core[cu12]==0.4.2",
+    "nvidia-cuda-cccl==13.0.85",
+]
+tabpfn-wide = [
+    "tabbiomed[train]",
+    "tabpfnwide==0.3.0",
+    "tabpfn==8.0.3",
+    "tabpfn-extensions==0.4.2",
+    "kditransform==1.2.0",
+]
 
 curation-molecules = ["deepchem==2.6.0.dev20211026183818", "rdkit==2025.3.5"]
 curation-singlecell = ["anndata==0.12.10", "h5py==3.14.0", "scanpy==1.11.4"]
-curation-sequences = ["biopython>=1.84,<2", "protenc==0.1.6", "datasets>=3,<5", "requests>=2.32,<3"]
+curation-sequences = [
+    "torch>=2.8.0",
+    "biopython>=1.84,<2",
+    "protenc==0.1.6",
+    "datasets>=3,<5",
+    "requests>=2.32,<3",
+]
 curation-genomics = ["snputils==0.2.32", "pysam==0.23.3"]
 curation-sources = ["openpyxl==3.1.5", "cptac>=1.5,<2", "requests>=2.32,<3"]
 

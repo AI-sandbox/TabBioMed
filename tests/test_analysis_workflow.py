@@ -179,6 +179,7 @@ class AnalysisWorkflow(unittest.TestCase):
                     "TBM_MODEL_FAMILIES": "/tmp/custom-families.json",
                 },
             ),
+            patch.object(reproduce, "find_spec", return_value=object()),
             patch.object(reproduce, "paper_commands", return_value=[("example",)]),
             patch.object(reproduce.subprocess, "run") as run,
         ):

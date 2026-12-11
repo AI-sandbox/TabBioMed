@@ -28,21 +28,21 @@ TabBioMed compares tabular models across eight biomedical domains. It covers cla
 
 ## Installation
 
-From the repository root, install TabBioMed with `uv`:
+To run evaluations, install the training dependencies from the repository root. For published results and rankings, use the [analysis installation](#analysis-and-plots).
 
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install -e .
+uv pip install -e ".[train]"
 ```
 
 For a first evaluation, follow the [CPU quick check](#quick-check) to run LinearModel on Pima Diabetes.
 
-Install extras for the models you plan to run. For example, `uv pip install -e ".[trees,neural]"` installs the boosted-tree and neural model extras.
+Model-specific extras include the training dependencies. For example, `uv pip install -e ".[trees,neural]"` installs the boosted-tree and neural model extras.
 
 | Group | Models |
 |---|---|
-| Core | LinearModel, LassoModel, RidgeModel, ElasticNet, KNN, SVM, DecisionTree, RandomForest, MLP |
+| `train` | LinearModel, LassoModel, RidgeModel, ElasticNet, KNN, SVM, DecisionTree, RandomForest, MLP |
 | `trees` | XGBoost, LightGBM, CatBoost |
 | `neural` | RealMLP, TabM |
 | `pfns` | TabPFNv2.5, RealTabPFNv2.5 |
@@ -146,17 +146,20 @@ results = pd.read_parquet(
 print(results.head())
 ```
 
-To run TabBioMed analyses, install the optional analysis dependencies.
+Use a fresh environment to download results and reproduce Elo rankings without installing PyTorch. Run these commands from the repository root.
 
 ```bash
+uv venv --python 3.12 .venv-analysis
+source .venv-analysis/bin/activate
 uv pip install -e ".[analysis]"
+tabbiomed results download --table
+tabbiomed analyze elo --output outputs/elo
 ```
 
-Use the commands below to compute Elo rankings, generate the PCA comparison figures, or reproduce the paper's figures and tables.
+The table download is optional. Elo fetches its own compact reports from the pinned release. Use `tabbiomed analyze pca --output outputs/pca` to generate the PCA comparison figures. Full paper reproduction reads saved PyTorch predictions.
 
 ```bash
-tabbiomed analyze elo --output outputs/elo
-tabbiomed analyze pca --output outputs/pca
+uv pip install -e ".[analysis,train]"
 tabbiomed analyze reproduce --profile paper --output outputs/paper
 ```
 
@@ -168,9 +171,10 @@ To benchmark your own model, implement and register it in an importable Python m
 
 ## Development
 
-Run the tests from the repository root.
+Install the analysis and training dependencies, then run the tests from the repository root.
 
 ```bash
+uv pip install -e ".[analysis,train]"
 python -m unittest discover -s tests -v
 ```
 

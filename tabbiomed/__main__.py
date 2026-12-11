@@ -16,7 +16,20 @@ COMMANDS = {
 def main():
     if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
         command = sys.argv.pop(1)
-        return import_module(COMMANDS[command]).main()
+        try:
+            return import_module(COMMANDS[command]).main()
+        except ModuleNotFoundError as error:
+            if command not in {"run", "analyze", "results"} or error.name not in {
+                "torch",
+                "optuna",
+                "delu",
+                "psutil",
+            }:
+                raise
+            raise SystemExit(
+                f"This command requires {error.name}. "
+                'Install the training dependencies with uv pip install -e ".[train]".'
+            ) from None
     parser = argparse.ArgumentParser(description="TabBioMed benchmark")
     parser.add_argument("command", choices=COMMANDS)
     parser.parse_args()

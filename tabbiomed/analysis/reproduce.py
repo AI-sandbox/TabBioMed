@@ -1,6 +1,7 @@
 """Generate the paper analyses in dependency order."""
 
 import argparse
+from importlib.util import find_spec
 import os
 from pathlib import Path
 import subprocess
@@ -55,6 +56,11 @@ def main(argv=None):
     parser.add_argument("--results", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
+    if find_spec("torch") is None:
+        parser.error(
+            "The paper profile reads saved PyTorch predictions. "
+            'Install both extras with uv pip install -e ".[analysis,train]".'
+        )
     if args.results is not None:
         os.environ["TBM_RESULTS"] = str(args.results.expanduser().resolve())
     if args.output is not None:

@@ -1,8 +1,10 @@
 # Analysis and reproduction
 
-The optional analysis module computes leaderboards, statistical comparisons and the figures and tables used in the paper. It consumes consolidated `report.json`, `timing.json`, test predictions and labels, and `hpo/` trajectories.
+The optional analysis module computes leaderboards, statistical comparisons and the figures and tables used in the paper. It consumes consolidated `report.json`, `timing.json`, test predictions and labels, and `hpo/` trajectories. Install it in a fresh environment to work with published reports and rankings without PyTorch.
 
 ```bash
+uv venv --python 3.12 .venv-analysis
+source .venv-analysis/bin/activate
 uv pip install -e ".[analysis]"
 tabbiomed analyze --help
 ```
@@ -13,6 +15,12 @@ tabbiomed analyze --help
 tabbiomed analyze elo --results results/consolidated --output outputs/elo
 tabbiomed analyze cd --results results/consolidated --output outputs/cd
 tabbiomed analyze pca --results results/consolidated --output outputs/pca
+```
+
+Calibration, binary metrics, and full paper reproduction read saved PyTorch predictions. Install both extras for these commands.
+
+```bash
+uv pip install -e ".[analysis,train]"
 tabbiomed analyze reproduce --profile paper --results results/consolidated --output outputs/paper
 ```
 
@@ -37,8 +45,9 @@ Outputs default to `outputs/`, configurable through `--output` or `TBM_OUTPUT`. 
 
 ### Downloading selected results
 
-For a release with a download manifest, fetch the Parquet results table for
-tabular analysis or unpack only the models you need:
+For downloads alone, the base install (`uv pip install -e .`) is sufficient.
+Fetch the Parquet results table for tabular analysis or unpack only the models
+you need.
 
 ```bash
 tabbiomed results download --table

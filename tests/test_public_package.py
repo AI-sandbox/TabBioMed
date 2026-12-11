@@ -1,6 +1,9 @@
 from importlib.resources import files
+from pathlib import Path
+import tomllib
 import unittest
 
+from packaging.requirements import Requirement
 import yaml
 
 from tabbiomed.data import dataset_info, dataset_names
@@ -8,6 +11,20 @@ from tabbiomed.models import BENCHMARK_MODELS, get_model_spec
 
 
 class PublicPackage(unittest.TestCase):
+    def test_analysis_install_excludes_training_dependencies(self):
+        project_path = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        project = tomllib.loads(project_path.read_text())["project"]
+        extras = project["optional-dependencies"]
+        training = {"torch", "optuna", "delu", "psutil"}
+        analysis_requirements = [
+            Requirement(spec) for spec in project["dependencies"] + extras["analysis"]
+        ]
+        self.assertTrue(training.isdisjoint(req.name for req in analysis_requirements))
+        self.assertFalse(
+            any(req.name == "tabbiomed" and "train" in req.extras for req in analysis_requirements)
+        )
+        self.assertTrue(training <= {Requirement(spec).name for spec in extras["train"]})
+
     def test_paper_scope_and_selected_collection_endpoints(self):
         names = dataset_names()
         self.assertEqual(len(names), 94)
