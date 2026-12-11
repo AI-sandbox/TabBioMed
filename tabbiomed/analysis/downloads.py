@@ -11,7 +11,7 @@ from filelock import FileLock
 from huggingface_hub import HfApi, hf_hub_download
 from tqdm.contrib.concurrent import thread_map
 
-from .paths import CONFIG, DATA_CACHE, RESULTS
+from .paths import CONFIG, DATA_CACHE, RESULTS, _results_location
 from tabbiomed.data.hub import hub_request
 from tabbiomed.results.release import (
     REPORT_FILES,
@@ -54,14 +54,15 @@ def download_results(
     allow_unpublished_models=False,
     token=None,
 ):
+    if source is None:
+        source = json.loads((CONFIG / "results_source.json").read_text())
+    if source.get("manifest") and not re.fullmatch(r"[0-9a-f]{40}", source["revision"]):
+        raise ValueError("Use a pinned commit SHA to download a results release")
     if root is None:
-        env_results = os.environ.get("TBM_RESULTS")
-        root = Path(env_results).expanduser().resolve() if env_results else RESULTS
+        root = _results_location(source)
     else:
         root = Path(root).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
-    if source is None:
-        source = json.loads((CONFIG / "results_source.json").read_text())
     key = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     cache = DATA_CACHE / "results"
     cache.mkdir(parents=True, exist_ok=True)
@@ -126,8 +127,6 @@ def download_release(
     allow_unpublished_models,
     token,
 ):
-    if not re.fullmatch(r"[0-9a-f]{40}", source["revision"]):
-        raise ValueError("Use a pinned commit SHA to download a results release")
     manifest_path = archive_path(source["manifest"])
     cache.mkdir(parents=True, exist_ok=True)
     options = dict(

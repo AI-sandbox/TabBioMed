@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import pandas as pd
 
 from tabbiomed.analysis import downloads, paths
+from tabbiomed.results.__main__ import main as results_cli
 from tabbiomed.results.release import DATA_SOURCE, file_record, verify_release
 from tabbiomed.results.release_build import build_reports_archive, summary_row
 
@@ -90,6 +91,76 @@ class ResultsRelease(unittest.TestCase):
             ["downloads/manifest.json", "downloads/results.parquet"],
         )
         self.assertTrue((self.target / "results.parquet").is_file())
+
+    def test_cli_uses_the_configured_release_for_table_and_models(self):
+        (self.public / "results_source.json").write_text(json.dumps(self.source))
+        with (
+            patch.object(downloads, "CONFIG", self.public),
+            patch.object(downloads, "DATA_CACHE", self.cache),
+            patch.object(paths, "ROOT", self.target),
+            patch.dict("os.environ", {"TBM_RESULTS": ""}),
+            patch.object(downloads, "hf_hub_download", side_effect=self.fetch) as fetch,
+            patch("sys.stdout"),
+        ):
+            command = ["download"]
+            self.assertEqual(results_cli([*command, "--table"]), 0)
+            self.assertEqual(results_cli([*command, "--models", "FirePFN"]), 0)
+        self.assertEqual(
+            [call.kwargs["filename"] for call in fetch.call_args_list],
+            [
+                "downloads/manifest.json",
+                "downloads/results.parquet",
+                "downloads/FirePFN.zip",
+            ],
+        )
+        for call in fetch.call_args_list:
+            self.assertEqual(call.kwargs["repo_id"], self.source["repo_id"])
+            self.assertEqual(call.kwargs["revision"], self.source["revision"])
+        output = self.target / "data/results" / self.source["revision"]
+        self.assertTrue((output / "results.parquet").is_file())
+        self.assertTrue((output / "FirePFN/task/report.json").is_file())
+
+    def test_cli_accepts_release_overrides(self):
+        (self.public / "results_source.json").write_text(json.dumps(self.source))
+        with (
+            patch.object(downloads, "CONFIG", self.public),
+            patch.object(
+                downloads, "download_results", return_value=self.target
+            ) as download,
+            patch("sys.stdout"),
+            patch("sys.stderr"),
+        ):
+            command = ["download", "--output", str(self.target), "--table"]
+            self.assertEqual(results_cli([*command, "--revision", "a" * 40]), 0)
+            self.assertEqual(
+                download.call_args.kwargs["source"],
+                {**self.source, "revision": "a" * 40},
+            )
+            with self.assertRaises(SystemExit) as error:
+                results_cli([*command, "--repo", "example/results"])
+            self.assertEqual(error.exception.code, 2)
+            self.assertEqual(
+                results_cli(
+                    [
+                        *command,
+                        "--repo",
+                        "example/results",
+                        "--revision",
+                        "b" * 40,
+                        "--manifest",
+                        "other/manifest.json",
+                    ]
+                ),
+                0,
+            )
+            self.assertEqual(
+                download.call_args.kwargs["source"],
+                dict(
+                    repo_id="example/results",
+                    revision="b" * 40,
+                    manifest="other/manifest.json",
+                ),
+            )
 
     def add_reports_archive(self):
         self.release["reports"] = build_reports_archive(

@@ -19,11 +19,12 @@ MODEL_FAMILIES = (
 )
 
 
-def _results_location():
+def _results_location(source=None):
     if os.environ.get("TBM_RESULTS"):
         return Path(os.environ["TBM_RESULTS"]).expanduser().resolve()
     root = ROOT / "data/results"
-    source = json.loads((CONFIG / "results_source.json").read_text())
+    if source is None:
+        source = json.loads((CONFIG / "results_source.json").read_text())
     if source.get("manifest"):
         root /= source["revision"]
     return root.resolve()

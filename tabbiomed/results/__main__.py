@@ -68,12 +68,21 @@ def main(argv=None):
     download = commands.add_parser(
         "download", help="Download selected results from a pinned release."
     )
-    download.add_argument("--output", required=True)
     download.add_argument(
-        "--revision", required=True, help="Hugging Face results commit SHA."
+        "--output",
+        help="Destination. Defaults to the release's local results directory.",
     )
-    download.add_argument("--repo", default="TabBioMed/results")
-    download.add_argument("--manifest", default="downloads/manifest.json")
+    download.add_argument(
+        "--revision",
+        help="Hugging Face results commit SHA. Defaults to the pinned release.",
+    )
+    download.add_argument(
+        "--repo",
+        help="Hugging Face dataset repository. Defaults to the pinned repository.",
+    )
+    download.add_argument(
+        "--manifest", help="Manifest path within the results repository."
+    )
     download.add_argument("--anonymous", action="store_true")
     selection = download.add_mutually_exclusive_group()
     selection.add_argument("--models", nargs="+")
@@ -106,16 +115,31 @@ def main(argv=None):
                 release = verify_release(args.manifest)
                 print(f"Verified release for {len(release['models'])} models")
             else:
-                from tabbiomed.analysis.downloads import download_results
+                from tabbiomed.analysis.downloads import CONFIG, download_results
+
+                source = json.loads((CONFIG / "results_source.json").read_text())
+                if (
+                    args.repo is not None
+                    and args.repo != source["repo_id"]
+                    and args.revision is None
+                ):
+                    download.error("--revision is required with a different --repo")
+                source.setdefault("manifest", "downloads/manifest.json")
+                overrides = dict(
+                    repo_id=args.repo, revision=args.revision, manifest=args.manifest
+                )
+                source.update(
+                    {
+                        key: value
+                        for key, value in overrides.items()
+                        if value is not None
+                    }
+                )
 
                 print(
                     download_results(
                         args.output,
-                        source=dict(
-                            repo_id=args.repo,
-                            revision=args.revision,
-                            manifest=args.manifest,
-                        ),
+                        source=source,
                         models=args.models,
                         table_only=args.table,
                         token=False if args.anonymous else None,

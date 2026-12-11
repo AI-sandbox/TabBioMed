@@ -41,13 +41,15 @@ For a release with a download manifest, fetch the Parquet results table for
 tabular analysis or unpack only the models you need:
 
 ```bash
-tabbiomed results download --revision COMMIT_SHA --output results --table
-tabbiomed results download --revision COMMIT_SHA --output results --models FirePFN RandomForest
+tabbiomed results download --table
+tabbiomed results download --models FirePFN RandomForest
 ```
 
-Use the commit SHA from the results release. The command verifies each artifact
-and caches it for repeat use. Model ZIPs unpack to `results/<Model>/<Dataset>/`,
-which analysis commands can read with `--results results`. Any analysis that
+The command uses TabBioMed's pinned release and saves the output under
+`data/results/<results revision>/` by default. Pass `--revision COMMIT_SHA` to
+select another bundled release, or `--output PATH` to choose a directory.
+The command verifies each artifact and caches it for repeat use. Model ZIPs
+unpack to `<Model>/<Dataset>/` under the output directory. Any analysis that
 recomputes rankings needs results for the full model roster in its analysis plan.
 
 ## Comparisons
