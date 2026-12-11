@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--table2-dir", type=Path, default=TABLE2)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     plan = load_benchmark(BENCHMARK_PLAN)
     config = load_benchmark_models_config()
     models = sorted(config.expected_models_regression)

@@ -303,7 +303,7 @@ def main():
     args = ap.parse_args()
     if args.n_bins < 1:
         ap.error("--n-bins must be positive")
-    ensure_results()
+    ensure_results(models=args.models)
     paper_style()
     for hist in (False, True):
         make_figure(

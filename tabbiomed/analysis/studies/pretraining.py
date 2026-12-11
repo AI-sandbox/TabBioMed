@@ -109,7 +109,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     overlaps = pretraining_overlaps()
     plan = load_benchmark(BENCHMARK_PLAN)
     models = load_benchmark_models_config().expected_models_regression

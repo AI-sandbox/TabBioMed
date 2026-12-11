@@ -420,7 +420,7 @@ def main() -> None:
     parser.add_argument("--bootstrap", type=int, default=200)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    ensure_results(args.results_dir)
+    ensure_results(args.results_dir, reports_only=True)
     if args.bootstrap < 1:
         parser.error("--bootstrap must be positive")
     plan = load_benchmark(args.plan, args.processed_path)

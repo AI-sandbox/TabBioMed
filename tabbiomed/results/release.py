@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 DATA_SOURCE = Path(__file__).resolve().parents[1] / "configs/data_source.json"
+REPORT_FILES = ("report.json", "timing.json")
 
 
 def archive_path(name):
@@ -79,6 +80,33 @@ def archive_members(archive, model, record):
     return sorted(names)
 
 
+def report_paths(model, record):
+    return [
+        archive_path(f"{model}/{dataset}/{filename}")
+        for dataset in record["datasets"]
+        for filename in REPORT_FILES
+    ]
+
+
+def validate_reports(archive, models):
+    expected = {
+        p for model, record in models.items() for p in report_paths(model, record)
+    }
+    actual = set()
+    for member in archive.infolist():
+        path = archive_path(member.filename)
+        if (
+            path not in expected
+            or path in actual
+            or member.is_dir()
+            or stat.S_ISLNK(member.external_attr >> 16)
+        ):
+            raise ValueError(f"Unexpected reports archive member: {member.filename}")
+        actual.add(path)
+    if actual != expected:
+        raise ValueError("Reports archive coverage differs from the release roster")
+
+
 def verify_release(manifest):
     from pyarrow.parquet import read_table
 
@@ -99,6 +127,17 @@ def verify_release(manifest):
     for model, record in release["models"].items():
         with ZipFile(verify_artifact(root, record["archive"])) as archive:
             archive_members(archive, model, record)
+    if "reports" in release:
+        with ZipFile(verify_artifact(root, release["reports"])) as reports:
+            validate_reports(reports, release["models"])
+            for model, record in release["models"].items():
+                with ZipFile(root / archive_path(record["archive"]["path"])) as archive:
+                    for path in report_paths(model, record):
+                        name = path.as_posix()
+                        if reports.read(name) != archive.read(name):
+                            raise ValueError(
+                                f"Reports archive and model ZIP differ: {name}"
+                            )
     return release
 
 
@@ -119,48 +158,62 @@ def installed_files(root, names):
 
 def install_model(pathname, root, model, record):
     with ZipFile(pathname) as archive:
-        paths = archive_members(archive, model, record)
-        destination = root / model
-        if destination.is_symlink():
-            raise ValueError(f"Existing result path is a symlink: {destination}")
-        exists = destination.exists()
-        missing = []
-        if exists:
-            for path in paths:
-                dest = root / path
-                if any(
-                    p.is_symlink()
-                    for p in [dest, *dest.parents]
-                    if p.is_relative_to(root)
+        return _install_members(
+            archive, root, model, archive_members(archive, model, record)
+        )
+
+
+def install_reports(pathname, root, models):
+    paths = []
+    with ZipFile(pathname) as archive:
+        validate_reports(archive, models)
+        for model, record in models.items():
+            paths.extend(
+                _install_members(archive, root, model, report_paths(model, record))
+            )
+    return paths
+
+
+def _install_members(archive, root, model, paths):
+    destination = root / model
+    if destination.is_symlink():
+        raise ValueError(f"Existing result path is a symlink: {destination}")
+    exists = destination.exists()
+    missing = []
+    if exists:
+        for path in paths:
+            dest = root / path
+            if any(
+                p.is_symlink() for p in [dest, *dest.parents] if p.is_relative_to(root)
+            ):
+                raise ValueError(f"Existing result path contains a symlink: {dest}")
+            if dest.exists():
+                with (
+                    dest.open("rb") as local,
+                    archive.open(path.as_posix()) as archived,
                 ):
-                    raise ValueError(f"Existing result path contains a symlink: {dest}")
-                if dest.exists():
-                    with (
-                        dest.open("rb") as local,
-                        archive.open(path.as_posix()) as archived,
+                    if (
+                        hashlib.file_digest(local, "sha256").digest()
+                        != hashlib.file_digest(archived, "sha256").digest()
                     ):
-                        if (
-                            hashlib.file_digest(local, "sha256").digest()
-                            != hashlib.file_digest(archived, "sha256").digest()
-                        ):
-                            raise ValueError(
-                                f"Existing result differs from release: {dest}"
-                            )
-                else:
-                    missing.append(path)
-            if not missing:
-                return paths
-        else:
-            missing = paths
-        # Check existing files before writing anything. Unpack missing files in a staging directory.
-        with TemporaryDirectory(dir=root) as staging:
-            staged = Path(staging)
-            archive.extractall(staged, members=[path.as_posix() for path in missing])
-            if not exists:
-                (staged / model).rename(destination)
-                return paths
-            for path in missing:
-                dest = root / path
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                (staged / path).rename(dest)
-        return paths
+                        raise ValueError(
+                            f"Existing result differs from release: {dest}"
+                        )
+            else:
+                missing.append(path)
+        if not missing:
+            return paths
+    else:
+        missing = paths
+    # Check existing files before writing anything. Unpack missing files in a staging directory.
+    with TemporaryDirectory(dir=root) as staging:
+        staged = Path(staging)
+        archive.extractall(staged, members=[path.as_posix() for path in missing])
+        if not exists:
+            (staged / model).rename(destination)
+            return paths
+        for path in missing:
+            dest = root / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            (staged / path).rename(dest)
+    return paths

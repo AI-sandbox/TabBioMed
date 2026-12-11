@@ -22,6 +22,11 @@ Each command accepts `--help`. Individual entry points remain available, for exa
 
 By default, results download from the pinned `TabBioMed/results` Hugging Face release. The current release publishes a Parquet summary and one ZIP per model. TabBioMed verifies and unpacks the ZIPs into `data/results/<results revision>/`. The release manifest records the dataset revision, source results revision, coverage, and artifact checksums. Completed files are reused and rate-limited downloads resume. An explicit `--results` path or `TBM_RESULTS` selects a local consolidated collection. Its default plan adds registered models that have a results directory in that collection to the published model roster.
 
+Elo, Pareto, and other analyses of Main scores and timings use the compact
+reports ZIP when the pinned release provides one. Analyses such as calibration
+and HPO history fetch the model ZIPs they need into the same results directory,
+where they can reuse the extracted reports.
+
 `--plan` sets the dataset and model scope, and `--model-families` sets model families
 and task eligibility across analysis commands. Default-only status comes from the
 recorded HPO policy.

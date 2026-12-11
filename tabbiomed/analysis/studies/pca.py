@@ -398,7 +398,7 @@ def main():
     args = parser.parse_args()
     if len(set(args.models)) != len(args.models):
         parser.error("Model names must be unique")
-    ensure_results(args.results_root)
+    ensure_results(args.results_root, models=[*args.models, "RandomForest"])
     inventory = dataset_inventory()
     rows, sources = collect(
         args.results_root, inventory, args.models, args.component_cap

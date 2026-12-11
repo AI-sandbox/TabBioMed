@@ -11,7 +11,7 @@ import pandas as pd
 
 from tabbiomed.analysis import downloads, paths
 from tabbiomed.results.release import DATA_SOURCE, file_record, verify_release
-from tabbiomed.results.release_build import summary_row
+from tabbiomed.results.release_build import build_reports_archive, summary_row
 
 
 class ResultsRelease(unittest.TestCase):
@@ -31,8 +31,9 @@ class ResultsRelease(unittest.TestCase):
             with ZipFile(path, "w") as archive:
                 archive.writestr(f"{model}/task/report.json", "report")
                 archive.writestr(f"{model}/task/timing.json", "time")
+                archive.writestr(f"{model}/task/predictions_default.pt", "predictions")
             models[model] = dict(
-                datasets=["task"], file_count=2, archive=file_record(path, artifacts)
+                datasets=["task"], file_count=3, archive=file_record(path, artifacts)
             )
         table = artifacts / "results.parquet"
         pd.DataFrame(dict(model=list(models), dataset=["task"] * 2)).to_parquet(table)
@@ -89,6 +90,59 @@ class ResultsRelease(unittest.TestCase):
             ["downloads/manifest.json", "downloads/results.parquet"],
         )
         self.assertTrue((self.target / "results.parquet").is_file())
+
+    def add_reports_archive(self):
+        self.release["reports"] = build_reports_archive(
+            self.manifest.parent, self.release["models"]
+        )
+        self.manifest.write_text(json.dumps(self.release))
+
+    def test_reports_only_download_upgrades_one_model_in_place(self):
+        self.add_reports_archive()
+        self.assertEqual(
+            self.download(reports_only=True),
+            ["downloads/manifest.json", "downloads/reports.zip"],
+        )
+        self.assertFalse(list(self.target.rglob("*.pt")))
+        report = self.target / "FirePFN/task/report.json"
+        self.assertEqual(report.read_text(), "report")
+        report.unlink()
+        self.assertEqual(self.download(reports_only=True), [])
+        self.assertEqual(report.read_text(), "report")
+        self.assertEqual(self.download(models=["FirePFN"]), ["downloads/FirePFN.zip"])
+        self.assertEqual(
+            list(self.target.rglob("*.pt")),
+            [self.target / "FirePFN/task/predictions_default.pt"],
+        )
+
+    def test_reports_only_reuses_full_download_or_older_manifest(self):
+        self.assertCountEqual(
+            self.download(reports_only=True),
+            [
+                "downloads/manifest.json",
+                "downloads/FirePFN.zip",
+                "downloads/RandomForest.zip",
+            ],
+        )
+        self.add_reports_archive()
+        # Simulate updating the artifact inventory while preserving the same tested installation.
+        cached = next(self.cache.glob("results/*/downloads/manifest.json"))
+        shutil.copyfile(self.manifest, cached)
+        self.assertEqual(self.download(reports_only=True), [])
+
+    def test_release_verification_rejects_disagreeing_reports(self):
+        self.add_reports_archive()
+        path = self.manifest.parent / "reports.zip"
+        with ZipFile(path) as archive:
+            contents = {name: archive.read(name) for name in archive.namelist()}
+        contents["FirePFN/task/report.json"] = b"changed"
+        with ZipFile(path, "w") as archive:
+            for name, data in contents.items():
+                archive.writestr(name, data)
+        self.release["reports"] = file_record(path, path.parent)
+        self.manifest.write_text(json.dumps(self.release))
+        with self.assertRaisesRegex(ValueError, "model ZIP differ"):
+            verify_release(self.manifest)
 
     def test_manifest_release_uses_a_revision_specific_default_directory(self):
         config = self.public / "results_source.json"

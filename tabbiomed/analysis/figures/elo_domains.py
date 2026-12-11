@@ -333,7 +333,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--render-only", action="store_true")
     args = parser.parse_args()
-    ensure_results(args.results_dir)
+    ensure_results(args.results_dir, reports_only=True)
     if args.bootstrap < 1:
         parser.error("--bootstrap must be positive")
     if args.render_only:

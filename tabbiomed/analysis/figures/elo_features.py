@@ -134,7 +134,7 @@ def main():
     parser.add_argument("--bootstrap", type=int, default=200)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     if args.bootstrap < 1:
         parser.error("--bootstrap must be positive")
     config = load_benchmark_models_config()

@@ -154,9 +154,11 @@ tabbiomed results verify-release --manifest release/manifest.json
 ```
 
 The builder requires a settled Main evaluation and matching timing record for
-each pair. It writes one ZIP per model, one Parquet results table, and a
-manifest. For legacy evaluations with recorded split identifiers, pass the
-benchmark plan that records those identifiers with `--plan`.
+each pair. It writes one ZIP per model, one Parquet results table, a compact
+Main reports and timings ZIP, and a manifest. The verifier checks that
+the files in the compact ZIP match the corresponding model ZIPs. For legacy
+evaluations with recorded split identifiers, pass the benchmark plan that
+records those identifiers with `--plan`.
 
 When repackaging an existing release, `--published-reports` accepts a JSON
 object that maps previously published report paths, relative to the results

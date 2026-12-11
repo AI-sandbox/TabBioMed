@@ -432,7 +432,7 @@ def main():
         default=["main", "domains", "regimes"],
     )
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     args.output.mkdir(parents=True, exist_ok=True)
     config = load_benchmark_models_config(args.model_families, plan_path=args.plan)
     models = config.expected_models_regression

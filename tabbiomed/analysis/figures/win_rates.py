@@ -215,7 +215,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     parser.add_argument("--render-only", action="store_true")
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     if args.render_only:
         matrix = pd.read_csv(
             args.output_dir / "win_rate_matrix.csv",

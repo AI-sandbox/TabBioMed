@@ -173,7 +173,7 @@ def main():
         default=["complete_case", "rf_imputed"],
     )
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     plan = load_benchmark(args.plan)
     excluded_models = sorted(set(plan["models"]) & CLASSIFICATION_ONLY)
     plan["models"] = {

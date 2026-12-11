@@ -582,7 +582,7 @@ def main() -> None:
         help="Also render the individual-model family panels.",
     )
     args = p.parse_args()
-    ensure_results(args.results_dir)
+    ensure_results(args.results_dir, reports_only=True)
     tasks = {t.strip().lower() for t in str(args.tasks).split(",") if t.strip()}
     bad = tasks - set(TASKS_DEFAULT)
     if bad:

@@ -271,7 +271,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     output = args.input
     milestones = pd.read_csv(
         output / "milestones_by_dataset.csv", float_precision="round_trip"

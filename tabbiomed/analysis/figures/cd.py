@@ -22,7 +22,7 @@ def main() -> None:
     parser.add_argument("--plots-dir", type=Path, default=_OUTPUT_ROOT / "cd")
     parser.add_argument("--output-json", type=Path, default=None)
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     plan_bytes = BENCHMARK_PLAN.read_bytes()
     plan = load_benchmark(BENCHMARK_PLAN)
     datasets = plan["datasets"]

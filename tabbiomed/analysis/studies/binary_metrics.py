@@ -213,11 +213,11 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--verify-paper", type=Path)
     args = parser.parse_args()
-    ensure_results(args.results_dir)
     if args.workers < 1:
         parser.error("--workers must be positive")
     config = load_benchmark_models_config()
     models = sorted(config.expected_models_binary_classification)
+    ensure_results(args.results_dir, models=models)
     plan = load_benchmark(args.plan, args.processed_path)
     datasets = sorted(
         (d for d, info in plan["datasets"].items() if info["task"] == "binary")

@@ -666,7 +666,7 @@ def main() -> None:
     p.add_argument("--variants", default="global,per_task")
     p.add_argument("--save-formats", default="png,pdf")
     args = p.parse_args()
-    results_root = ensure_results(args.results_dir)
+    results_root = ensure_results(args.results_dir, reports_only=True)
     tasks = {x.strip() for x in args.tasks.split(",") if x.strip()}
     if not tasks or tasks - set(TASKS_DEFAULT):
         p.error("Unsupported or empty task scope")

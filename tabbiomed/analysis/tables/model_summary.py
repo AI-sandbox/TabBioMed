@@ -99,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=_OUTPUT_ROOT / "model_summary")
     args = parser.parse_args()
-    ensure_results()
+    ensure_results(reports_only=True)
     plan = load_benchmark(BENCHMARK_PLAN)
     config = load_benchmark_models_config()
     models = config.expected_models_regression

@@ -354,7 +354,7 @@ def main():
     parser.add_argument("--results-root", type=Path, default=RESULTS)
     parser.add_argument("--output", type=Path, default=_OUTPUT_ROOT / "failures")
     args = parser.parse_args()
-    ensure_results(args.results_root)
+    ensure_results(args.results_root, reports_only=True)
     config = load_benchmark_models_config()
     datasets = load_benchmark(BENCHMARK_PLAN)["datasets"]
     selected, variants, metadata_hashes = collect(datasets, args.results_root, config)

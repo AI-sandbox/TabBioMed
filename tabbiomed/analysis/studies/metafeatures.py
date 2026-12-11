@@ -1055,7 +1055,7 @@ def main():
     )
     args = parser.parse_args()
     if args.stage != "extract":
-        ensure_results()
+        ensure_results(reports_only=True)
     plan = load_benchmark(BENCHMARK_PLAN)
     protocol = {
         "version": 2,

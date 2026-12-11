@@ -15,7 +15,13 @@ from tabbiomed.analysis.results import read_result, valid_split_identity
 from tabbiomed.data.catalog import dataset_info
 from tabbiomed.data.storage import outer_fold_count
 
-from .release import DATA_SOURCE, file_record, verify_release
+from .release import (
+    DATA_SOURCE,
+    archive_path,
+    file_record,
+    report_paths,
+    verify_release,
+)
 from .selection import test_available
 from .sources import safe_name
 
@@ -110,6 +116,19 @@ def summary_row(root, model, dataset, split_aliases, published_reports=None):
     return row
 
 
+def build_reports_archive(directory, models):
+    path = directory / "reports.zip"
+    with ZipFile(path, "x", ZIP_DEFLATED, compresslevel=6) as reports:
+        for model, record in models.items():
+            with ZipFile(
+                directory / archive_path(record["archive"]["path"])
+            ) as archive:
+                for report in report_paths(model, record):
+                    name = report.as_posix()
+                    reports.writestr(name, archive.read(name))
+    return file_record(path, directory)
+
+
 def build_release(results, coverage, output, plan=None, published_reports=None):
     root = Path(results).resolve()
     output = Path(output).resolve()
@@ -167,6 +186,7 @@ def build_release(results, coverage, output, plan=None, published_reports=None):
             data_revision=data_revision,
             models=models,
             table=file_record(table, stage),
+            reports=build_reports_archive(stage, models),
         )
         manifest.write_text(json.dumps(release, indent=2) + "\n")
         verify_release(manifest)

@@ -115,8 +115,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
-    ensure_results()
     plan = load_benchmark(PLAN)
+    ensure_results(models=plan["models"])
     datasets = plan["datasets"]
     records = [
         dict(model=model, dataset=dataset)

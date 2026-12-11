@@ -14,15 +14,17 @@ from tqdm.contrib.concurrent import thread_map
 from .paths import CONFIG, DATA_CACHE, RESULTS
 from tabbiomed.data.hub import hub_request
 from tabbiomed.results.release import (
+    REPORT_FILES,
     archive_path,
     install_model,
+    install_reports,
     installed_files,
     read_release,
     verify_artifact,
 )
 
 
-def ensure_results(root=None):
+def ensure_results(root=None, *, reports_only=False, models=None):
     env_results = os.environ.get("TBM_RESULTS")
     if root is None:
         target = Path(env_results).expanduser().resolve() if env_results else RESULTS
@@ -32,11 +34,25 @@ def ensure_results(root=None):
         if not target.is_dir():
             raise FileNotFoundError(f"Local results directory does not exist: {target}")
         return target
-    return download_results(target)
+    source = json.loads((CONFIG / "results_source.json").read_text())
+    return download_results(
+        target,
+        source=source,
+        reports_only=reports_only,
+        models=models if source.get("manifest") else None,
+        allow_unpublished_models=True,
+    )
 
 
 def download_results(
-    root=None, *, source=None, models=None, table_only=False, token=None
+    root=None,
+    *,
+    source=None,
+    models=None,
+    table_only=False,
+    reports_only=False,
+    allow_unpublished_models=False,
+    token=None,
 ):
     if root is None:
         env_results = os.environ.get("TBM_RESULTS")
@@ -58,6 +74,8 @@ def download_results(
                 source,
                 models=models,
                 table_only=table_only,
+                reports_only=reports_only,
+                allow_unpublished_models=allow_unpublished_models,
                 token=token,
             )
     if models or table_only:
@@ -97,7 +115,17 @@ def download_results(
     return root
 
 
-def download_release(root, cache, source, *, models, table_only, token):
+def download_release(
+    root,
+    cache,
+    source,
+    *,
+    models,
+    table_only,
+    reports_only,
+    allow_unpublished_models,
+    token,
+):
     if not re.fullmatch(r"[0-9a-f]{40}", source["revision"]):
         raise ValueError("Use a pinned commit SHA to download a results release")
     manifest_path = archive_path(source["manifest"])
@@ -143,9 +171,9 @@ def download_release(root, cache, source, *, models, table_only, token):
             verify_artifact(root, {**release["table"], "path": target.name})
             return target
 
-        selected = models or release["models"]
+        selected = release["models"] if models is None else models
         unknown = set(selected) - release["models"].keys()
-        if unknown:
+        if unknown and not allow_unpublished_models:
             raise ValueError(
                 f"Models are absent from this release: {', '.join(sorted(unknown))}"
             )
@@ -154,29 +182,53 @@ def download_release(root, cache, source, *, models, table_only, token):
         installed = cache / "installed" / root_hash
         installed.mkdir(parents=True, exist_ok=True)
 
-        def install(model):
-            record = release["models"][model]
-            bundle = record["archive"]
-            receipt_key = hashlib.sha256(
-                f"{model}:{bundle['sha256']}".encode()
-            ).hexdigest()
-            receipt = installed / f"{receipt_key}.json"
+        def receipt_path(bundle):
+            key = hashlib.sha256(bundle["sha256"].encode()).hexdigest()
+            return installed / f"{key}.json"
+
+        def is_installed(bundle, count):
+            receipt = receipt_path(bundle)
             if receipt.is_file():
                 try:
                     previous = json.loads(receipt.read_text())
                     if (
-                        len(previous) == record["file_count"]
+                        len(previous) == count
                         and installed_files(root, previous) == previous
                     ):
-                        return
+                        return True
                 except (ValueError, OSError, TypeError):
                     pass
-            paths = install_model(fetch(bundle), root, model, record)
+            return False
+
+        def record_install(bundle, paths):
+            receipt = receipt_path(bundle)
             files = installed_files(root, (path.as_posix() for path in paths))
             temporary = receipt.with_suffix(".tmp")
             temporary.write_text(json.dumps(files, separators=(",", ":")))
             temporary.replace(receipt)
 
+        if reports_only and "reports" in release:
+            bundle = release["reports"]
+            roster = release["models"]
+            count = len(REPORT_FILES) * sum(
+                len(record["datasets"]) for record in roster.values()
+            )
+            if not is_installed(bundle, count) and not all(
+                is_installed(record["archive"], record["file_count"])
+                for record in roster.values()
+            ):
+                paths = install_reports(fetch(bundle), root, roster)
+                record_install(bundle, paths)
+            return root
+
+        def install(model):
+            record = release["models"][model]
+            bundle = record["archive"]
+            if not is_installed(bundle, record["file_count"]):
+                paths = install_model(fetch(bundle), root, model, record)
+                record_install(bundle, paths)
+
+        selected = dict.fromkeys(model for model in selected if model not in unknown)
         with ThreadPoolExecutor(max_workers=8) as pool:
-            list(pool.map(install, dict.fromkeys(selected)))
+            list(pool.map(install, selected))
     return root
