@@ -21,6 +21,16 @@ HIGHER_IS_BETTER = {
     "log_loss": False,
     "r2": True,
 }
+BIOMEDICAL_DOMAINS = {
+    "clinical & healthcare": ("ehr", "Clinical and Healthcare"),
+    "drug discovery": ("drug", "Drug Discovery and Molecular Properties"),
+    "genomics": ("genom", "Genomics"),
+    "metabolomics": ("mtbls", "Metabolomics"),
+    "proteomics": ("ptomics", "Proteomics"),
+    "single-cell": ("sc", "Single-Cell"),
+    "systems biology": ("sb", "Systems Biology"),
+    "transcriptomics": ("trans", "Transcriptomics"),
+}
 
 
 @dataclass(frozen=True)

@@ -7,15 +7,29 @@ ROOT = Path.cwd()
 CONFIG = PACKAGE / "configs/analysis"
 TEMPLATES = PACKAGE / "resources/analysis/templates"
 DEFAULT_PLAN = "living.json" if os.environ.get("TBM_RESULTS") else "benchmark.json"
-PLAN = Path(os.environ.get("TBM_ANALYSIS_PLAN", CONFIG / DEFAULT_PLAN)).expanduser().resolve()
+PLAN = (
+    Path(os.environ.get("TBM_ANALYSIS_PLAN", CONFIG / DEFAULT_PLAN))
+    .expanduser()
+    .resolve()
+)
 MODEL_FAMILIES = (
     Path(os.environ.get("TBM_MODEL_FAMILIES", CONFIG / "model_families.json"))
     .expanduser()
     .resolve()
 )
-RESULTS = (
-    Path(os.environ.get("TBM_RESULTS", ROOT / "data/results")).expanduser().resolve()
-)
+
+
+def _results_location():
+    if os.environ.get("TBM_RESULTS"):
+        return Path(os.environ["TBM_RESULTS"]).expanduser().resolve()
+    root = ROOT / "data/results"
+    source = json.loads((CONFIG / "results_source.json").read_text())
+    if source.get("manifest"):
+        root /= source["revision"]
+    return root.resolve()
+
+
+RESULTS = _results_location()
 
 
 def _optional_path(name):

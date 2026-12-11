@@ -16,6 +16,7 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 from tabbiomed.analysis.results import BENCHMARK_PLAN, RESULTS
 from tabbiomed.analysis.common import (
+    BIOMEDICAL_DOMAINS as DOMAINS,
     load_benchmark_models_config,
 )
 from tabbiomed.analysis.figures.elo_regimes import (
@@ -31,16 +32,6 @@ GROUPS = CONFIG / "shared_observation_groups.json"
 CLINICAL_SAMPLE_CUTOFF = 2000
 MIN_BOOTSTRAP_GROUPS = 5
 DEFAULT_REFERENCE = "RandomForest"
-DOMAINS = {
-    "clinical & healthcare": ("ehr", "Clinical and Healthcare"),
-    "drug discovery": ("drug", "Drug Discovery and Molecular Properties"),
-    "genomics": ("genom", "Genomics"),
-    "metabolomics": ("mtbls", "Metabolomics"),
-    "proteomics": ("ptomics", "Proteomics"),
-    "single-cell": ("sc", "Single-Cell"),
-    "systems biology": ("sb", "Systems Biology"),
-    "transcriptomics": ("trans", "Transcriptomics"),
-}
 STYLE = {
     "font": "Times New Roman",
     "model_fontsize": 16,

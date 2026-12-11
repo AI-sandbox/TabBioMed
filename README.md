@@ -144,7 +144,7 @@ tabbiomed analyze pca --output outputs/pca
 tabbiomed analyze reproduce --profile paper --output outputs/paper
 ```
 
-These commands download the pinned reference results to `data/results/` by default. To analyze your own exports, pass `--results results/consolidated` or set `TBM_RESULTS`. See the [analysis guide](docs/analysis.md) for individual plots and comparisons.
+These commands download the pinned reference results to `data/results/<results revision>/` by default. To fetch just the results table or selected models, use `tabbiomed results download`. To analyze your own exports, pass `--results results/consolidated` or set `TBM_RESULTS`. See the [analysis guide](docs/analysis.md) for download options, plots and comparisons.
 
 ## Add a model
 

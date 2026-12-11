@@ -20,7 +20,7 @@ Each command accepts `--help`. Individual entry points remain available, for exa
 
 ## Inputs
 
-By default, results download from the pinned `TabBioMed/results` Hugging Face release into `data/results/`. Completed files are reused and rate-limited downloads resume. An explicit `--results` path or `TBM_RESULTS` selects a local consolidated collection. Its default plan adds registered models that have a results directory in that collection to the published model roster.
+By default, results download from the pinned `TabBioMed/results` Hugging Face release. Releases with a download manifest unpack into `data/results/<results revision>/`, so each revision has its own local results directory. Completed files are reused and rate-limited downloads resume. An explicit `--results` path or `TBM_RESULTS` selects a local consolidated collection. Its default plan adds registered models that have a results directory in that collection to the published model roster.
 
 `--plan` sets the dataset and model scope, and `--model-families` sets model families
 and task eligibility across analysis commands. Default-only status comes from the
@@ -29,6 +29,21 @@ recorded HPO policy.
 Dataset metadata, values and identities use the benchmark's shared data loader and pinned `TabBioMed/TabBioMed` release. Analyses such as metafeature extraction request the dataset values they need. Use `TBM_PROCESSED` for an existing processed NumPy directory or `TBM_PARQUET` for a downloaded Parquet snapshot. Set at most one of these variables. Scientific identity checks apply to either source. HF authentication uses `hf auth login` or `HF_TOKEN` when needed.
 
 Outputs default to `outputs/`, configurable through `--output` or `TBM_OUTPUT`. `TBM_DATA_CACHE` controls the download and dataset-conversion cache. Matplotlib panels that specify Times New Roman require that font to reproduce the paper typography.
+
+### Downloading selected results
+
+For a release with a download manifest, fetch the Parquet results table for
+tabular analysis or unpack only the models you need:
+
+```bash
+tabbiomed results download --revision COMMIT_SHA --output results --table
+tabbiomed results download --revision COMMIT_SHA --output results --models FirePFN RandomForest
+```
+
+Use the commit SHA from the results release. The command verifies each artifact
+and caches it for repeat use. Model ZIPs unpack to `results/<Model>/<Dataset>/`,
+which analysis commands can read with `--results results`. Any analysis that
+recomputes rankings needs results for the full model roster in its analysis plan.
 
 ## Comparisons
 

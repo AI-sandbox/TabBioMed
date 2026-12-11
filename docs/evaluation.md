@@ -142,3 +142,28 @@ For an additional model registered by a Python module, pass the same
 See [models.md](models.md) for the model interface and registration.
 
 For external PCA, the [`pca500` profile](pca.md) prepares the paper's matched 500-component experiment. Its raw outputs and consolidated scope are separate from Main.
+
+## Packaging a results release
+
+Prepare a coverage JSON object that maps each model ID to the dataset IDs it is
+expected to have evaluated. Derive that list from the intended release roster.
+
+```bash
+tabbiomed results build-release --results results/consolidated --coverage coverage.json --output release
+tabbiomed results verify-release --manifest release/manifest.json
+```
+
+The builder requires a settled Main evaluation and matching timing record for
+each pair. It writes one ZIP per model, one Parquet results table, and a
+manifest. For legacy evaluations with recorded split identifiers, pass the
+benchmark plan that records those identifiers with `--plan`.
+
+When repackaging an existing release, `--published-reports` accepts a JSON
+object that maps previously published report paths, relative to the results
+root, to SHA-256 hashes. A matching hash allows the builder to carry forward
+a previously published unavailable result. The table marks these evaluations
+with `preserved_unavailable`.
+
+Verify the staged artifacts before uploading them together under `downloads/`
+in `TabBioMed/results`. The manifest describes files relative to its own
+directory. Record the Hugging Face commit SHA after verifying the upload.
