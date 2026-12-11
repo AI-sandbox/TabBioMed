@@ -12,6 +12,7 @@ SOURCES = {
     "diabetes": "diabetes_datasets",
     "gastrulation": "gastrulation_datasets",
     "genomics": "genomics",
+    "geo": "geo_datasets",
     "heart-disease": "heartdisease_uci_datasets",
     "hnoca": "hnoca_datasets",
     "iaccd": "iaccd_datasets",
