@@ -8,10 +8,13 @@
 
 <p align="center">A living benchmark for biomedical tabular learning.</p>
 
+<p align="center"><strong>Published at NeurIPS 2026 Evaluations and Datasets Track</strong></p>
+
 <p align="center">
   <a href="https://arxiv.org/abs/2611.23779">📄 Read the paper on arXiv</a> &nbsp;·&nbsp;
   <a href="https://huggingface.co/spaces/TabBioMed/leaderboard">🏆 Live leaderboard</a> &nbsp;·&nbsp;
-  <a href="https://huggingface.co/datasets/TabBioMed/TabBioMed">🤗 Datasets</a>
+  <a href="https://huggingface.co/datasets/TabBioMed/TabBioMed">🤗 Datasets</a> &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/TabBioMed/results">📊 Results</a>
 </p>
 
 <p align="center">
@@ -21,7 +24,7 @@
   </a>
 </p>
 
-TabBioMed compares tabular models on 94 datasets across eight biomedical domains. It covers classification and regression, from clinical tables to high-dimensional omics data.
+TabBioMed compares tabular models across eight biomedical domains. It covers classification and regression, from clinical tables to high-dimensional omics data.
 
 ## Installation
 
@@ -32,6 +35,8 @@ uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e .
 ```
+
+For a first evaluation, follow the [CPU quick check](#quick-check) to run LinearModel on Pima Diabetes.
 
 Install extras for the models you plan to run. For example, `uv pip install -e ".[trees,neural]"` installs the boosted-tree and neural model extras.
 
@@ -130,7 +135,18 @@ The export includes metrics, timings, test predictions and labels, and HPO histo
 
 ## Analysis and plots
 
-Install the optional analysis dependencies.
+Browse the [public results table](https://huggingface.co/datasets/TabBioMed/results) or load it in Python with `pandas` and `pyarrow`.
+
+```python
+import pandas as pd
+
+results = pd.read_parquet(
+    "https://huggingface.co/datasets/TabBioMed/results/resolve/main/downloads/results.parquet"
+)
+print(results.head())
+```
+
+To run TabBioMed analyses, install the optional analysis dependencies.
 
 ```bash
 uv pip install -e ".[analysis]"
