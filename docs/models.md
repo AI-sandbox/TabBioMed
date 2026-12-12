@@ -257,3 +257,43 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True
 python -m tabbiomed.models.firepfn warmup
 tabbiomed run --model FirePFN --dataset audiology --gpu
 ```
+
+### TabSil 1.5
+
+`TabSil-1.5` uses the eight-member Default ensemble from `tabsil==0.2.5`
+with estimator seed 0 and no HPO. The final fit uses the combined training
+and validation rows. The worker passes the declared categorical indices and
+CPU allocation to TabSil. Multi-output regression fits one regressor per
+target on the selected GPU. Classification probabilities follow the
+benchmark's class order.
+
+The classifier and regressor share the checkpoint from `aiden-jeon/tabsil-1-5`
+at tag `v1.5` (commit `dc1cdfafecbb6e0483309c3e7cf05f4b39777778`).
+It was pretrained exclusively on synthetic tables from a structural causal
+model prior. The code and weights use the Apache 2.0 license.
+[Release](https://github.com/Aiden-Jeon/tabsil/tree/v0.2.5) ·
+[Model card](https://huggingface.co/aiden-jeon/tabsil-1-5/blob/v1.5/README.md)
+
+Install the harness extra in the benchmark environment. Install TabSil and a
+CUDA-enabled PyTorch in a separate Python 3.12 environment. This preserves
+scikit-learn 1.6.1 for benchmark preprocessing and scoring, and uses 1.7.2
+for the estimator. In the activated benchmark environment, run
+
+```bash
+uv pip install -e '.[tabsil]'
+uv venv --python 3.12 .venv-tabsil
+export TABBIOMED_TABSIL_PYTHON="$PWD/.venv-tabsil/bin/python"
+uv pip install --python "$TABBIOMED_TABSIL_PYTHON" --torch-backend cu130 \
+    'torch==2.11.0' 'tabsil==0.2.5' 'scikit-learn==1.7.2' \
+    'numpy==2.3.3' 'pandas==2.3.3' 'scipy==1.16.0' 'huggingface-hub==0.36.0'
+```
+
+Run with one visible GPU. The self-run used an H100 80 GB, ten CPU threads
+and prefetched weights. Set `HF_HOME` to a shared cache and prefetch before
+timing. The fit timer includes worker startup and input transfer. The
+prediction timer includes input and output transfer.
+
+```bash
+.venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
+tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
+```

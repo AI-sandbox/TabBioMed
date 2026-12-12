@@ -66,6 +66,8 @@ firepfn = [
     "torch==2.9.1 ; python_version >= '3.12'",
 ]
 lightpfn2 = ["tabbiomed[train]", "lightpfn==2.0.1", "torch==2.13.0"]
+# The tabsil==0.2.5 worker needs a separate scikit-learn installation (docs/models.md).
+tabsil = ["tabbiomed[train]"]
 kumo = ["tabbiomed[train]", "structured-data-models==0.3.0"]
 seldon = ["tabbiomed[train]", "neuralk-oss==0.4.0"]
 kernels = ["tabbiomed[train]", "neo-ls-svm==0.3.0"]
