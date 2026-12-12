@@ -67,7 +67,7 @@ class TabSil(BaseModel):
         script = Path(__file__).with_name("_tabsil_worker.py")
         try:
             self._process = subprocess.Popen(
-                [python, "-P", str(script), directory.name],
+                [python, "-I", str(script), directory.name],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
             )
         except OSError:
