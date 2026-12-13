@@ -32,8 +32,8 @@ def serve(root, replies):
     from huggingface_hub import snapshot_download
     from tabsil import TabSilClassifier, TabSilRegressor
 
-    if version("tabsil") != "0.2.5" or version("scikit-learn") != "1.7.2":
-        raise RuntimeError("The worker requires tabsil==0.2.5 and scikit-learn==1.7.2")
+    if version("tabsil") != "0.2.6" or version("scikit-learn") != "1.7.2":
+        raise RuntimeError("The worker requires tabsil==0.2.6 and scikit-learn==1.7.2")
     for line in sys.stdin:
         try:
             request = json.loads(line)

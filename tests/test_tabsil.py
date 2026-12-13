@@ -53,7 +53,7 @@ class TabSilTests(unittest.TestCase):
             self.assertFalse(_save_array(root / "y.npy", np.array([0, 3])))
             replies = io.StringIO()
             with patch.dict("sys.modules", {"tabsil": backend}), patch.object(
-                worker, "version", side_effect=["0.2.5", "1.7.2"]
+                worker, "version", side_effect=["0.2.6", "1.7.2"]
             ), patch("huggingface_hub.snapshot_download", return_value=root / commit) as hub, patch(
                 "torch.cuda.empty_cache"
             ) as empty_cache, patch("sys.stdin", map(json.dumps, inputs)):
