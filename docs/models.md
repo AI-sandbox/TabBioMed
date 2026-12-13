@@ -288,11 +288,10 @@ uv pip install --python "$TABBIOMED_TABSIL_PYTHON" --torch-backend cu130 \
     'numpy==2.3.3' 'pandas==2.3.3' 'scipy==1.16.0' 'huggingface-hub==0.36.0'
 ```
 
-Run with one visible GPU. The original 92-dataset evaluation used TabSil 0.2.5
-on an H100 80 GB with ten CPU threads and prefetched weights. Version 0.2.6
-fixes the order of the first CPU-to-GPU copies during host-state offloading. Set `HF_HOME` to a shared cache and prefetch before
-timing. The fit timer includes worker startup and input transfer. The
-prediction timer includes input and output transfer.
+Run with one visible GPU. The 92-dataset evaluation used TabSil 0.2.6
+on an H100 80 GB with ten CPU threads. Set `HF_HOME` to a shared cache and
+prefetch the weights before timing. The fit timer includes worker startup
+and input transfer. The prediction timer includes input and output transfer.
 
 ```bash
 .venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
