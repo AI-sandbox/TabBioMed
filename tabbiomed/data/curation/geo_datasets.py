@@ -72,11 +72,16 @@ def crohn_complication(record):
     return label, label
 
 
-# Drops 20 controls and 53 5-ASA patients. Strata (label|route) CS-Oral 33/48,
-# CS-IV 45/27 (0/1). One library per patient.
+# Match the moderate-to-severe PROTECT cohort (Haberman et al., Fig. 4).
+# Drops 20 controls, 53 5-ASA patients and one mild oral-steroid patient.
+# Strata (label|route) CS-Oral 32/48, CS-IV 45/27 (0/1).
 def uc_remission(record):
     c = record["characteristics"]
-    if c["diagnosis"] == "Control" or c["initial treatment"] == "5ASA":
+    if (
+        c["diagnosis"] == "Control"
+        or c["initial treatment"] == "5ASA"
+        or int(c["pucai"]) < 35
+    ):
         return None
     label = {"Yes": 1, "No": 0}[c["week 4 remission"]]
     return label, f"{label}|{c['initial treatment']}"
@@ -113,7 +118,7 @@ TASKS = {
         rule=uc_remission,
         task="binary",
         series=["GSE109142"],
-        description="Week-4 remission of newly diagnosed pediatric ulcerative colitis treated with oral or intravenous corticosteroids, from pretreatment rectal biopsy RNA-seq (PROTECT). Outer folds are stratified on label and treatment route.",
+        description="Week-4 remission of newly diagnosed moderate-to-severe pediatric ulcerative colitis (baseline PUCAI >= 35) treated with oral or intravenous corticosteroids, from pretreatment rectal biopsy RNA-seq (PROTECT). Outer folds are stratified on label and treatment route.",
     ),
 }
 
