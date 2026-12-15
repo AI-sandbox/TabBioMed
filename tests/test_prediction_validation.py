@@ -1,5 +1,6 @@
 import fcntl
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
@@ -31,6 +32,7 @@ class PredictionValidation(unittest.TestCase):
         num_classes=1,
         metric="mse",
         score=0.0,
+        secondary=None,
     ):
         from tabbiomed.results.predictions import validate_predictions
 
@@ -40,7 +42,7 @@ class PredictionValidation(unittest.TestCase):
             self.path,
             self.labels,
             dict(task=task, num_classes=num_classes),
-            {metric: score},
+            {metric: score, **(secondary or {})},
             metric,
         )
 
@@ -111,7 +113,31 @@ class PredictionValidation(unittest.TestCase):
                     num_classes=3,
                     metric="log_loss",
                     score=score,
+                    secondary={"roc_auc": None},
                 )
+
+    def test_same_auc_with_different_log_loss_is_rejected(self):
+        labels = np.array([0, 1])
+        payload = dict(y_pred=labels, y_proba=[[0.8, 0.2], [0.2, 0.8]])
+        inputs = dict(task="binary", num_classes=2, metric="auc", score=1.0)
+        self.validate(labels, payload, secondary={"log_loss": -math.log(0.8)}, **inputs)
+        with self.assertRaisesRegex(ValueError, "log_loss"):
+            self.validate(
+                labels, payload, secondary={"log_loss": -math.log(0.9)}, **inputs
+            )
+
+    def test_finite_secondary_metric_requires_a_defined_recomputed_score(self):
+        labels = np.array([0, 1])
+        with self.assertRaisesRegex(ValueError, "roc_auc"):
+            self.validate(
+                labels,
+                dict(y_pred=labels, y_proba=[[0.8, 0.1, 0.1], [0.1, 0.8, 0.1]]),
+                task="classification",
+                num_classes=3,
+                metric="log_loss",
+                score=-math.log(0.8),
+                secondary={"roc_auc": 1.0},
+            )
 
     def test_invalid_class_labels_and_probability_contents_are_rejected(self):
         labels = np.array([0, 1])
@@ -165,6 +191,82 @@ class PredictionValidation(unittest.TestCase):
                         metric=metric,
                         score=wrong_score,
                     )
+
+
+class BinaryAnalysisValidation(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.directory = self.root / "ExampleModel/example"
+        self.directory.mkdir(parents=True)
+        self.report = dict(
+            artifact_type="evaluation_summary",
+            schema_version=1,
+            model="ExampleModel",
+            dataset="example",
+            hpo_enabled=True,
+        )
+
+    def score(self):
+        from tabbiomed.analysis.binary_metrics import score_pair
+
+        (self.directory / "report.json").write_text(json.dumps(self.report))
+        with patch(
+            "tabbiomed.analysis.binary_metrics.load_metadata",
+            return_value={"task": "binary"},
+        ):
+            row, _ = score_pair("ExampleModel", "example", self.root, self.root)
+        return row
+
+    def save_variant(self, variant, confidence, fold=None):
+        tag = "fixed" if fold is None else f"fold_{fold}"
+        prefix = "" if fold is None else f"{tag}_"
+        np.save(self.directory / f"test_labels_{tag}.npy", [0, 1])
+        proba = np.array([[confidence, 1 - confidence], [1 - confidence, confidence]])
+        torch.save(
+            dict(y_proba=proba), self.directory / f"predictions_{prefix}{variant}.pt"
+        )
+        return dict(
+            fixed_split_test_evaluated=True,
+            test_metrics={"roc_auc": 1.0, "log_loss": -math.log(confidence)},
+        )
+
+    def test_conflicting_tuned_predictions_cannot_fall_back_to_default(self):
+        self.report["default"] = self.save_variant("default", 0.7)
+        self.report["best"] = self.save_variant("best", 0.9)
+        self.assertEqual(self.score()["selected_variant"], "best")
+        self.save_variant("best", 0.7)
+        with self.assertRaisesRegex(ValueError, "log_loss.*predictions_best"):
+            self.score()
+        (self.directory / "predictions_best.pt").unlink()
+        self.assertEqual(self.score()["selected_variant"], "default")
+
+    def test_recorded_auc_alias_is_verified(self):
+        default = self.save_variant("default", 0.8)
+        default["test_metrics"].pop("roc_auc")
+        default["test_metrics"]["auc"] = 0.5
+        self.report["default"] = default
+        with self.assertRaisesRegex(ValueError, "roc_auc.*predictions_default"):
+            self.score()
+
+    def test_cv_checks_each_fold_even_when_the_mean_is_unchanged(self):
+        first = self.save_variant("default", 0.8, fold=0)
+        second = self.save_variant("default", 0.9, fold=1)
+        self.report.update(
+            n_outer_folds=2,
+            cv_fold_metrics=[
+                dict(fold_id=1, default=second),
+                dict(fold_id=0, default=first),
+            ],
+        )
+        self.assertEqual(self.score()["selected_variant"], "default")
+        first["test_metrics"], second["test_metrics"] = (
+            second["test_metrics"],
+            first["test_metrics"],
+        )
+        with self.assertRaisesRegex(ValueError, "log_loss.*predictions_fold_0"):
+            self.score()
 
 
 class ConsolidatedPredictionValidation(unittest.TestCase):
@@ -293,6 +395,14 @@ class ConsolidatedPredictionValidation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     consolidate(self.manifest, output, execute=True)
                 self.assertFalse(output.exists())
+
+    def test_consolidation_rejects_wrong_secondary_regression_metric(self):
+        self.report["default"]["test_metrics"]["mae"] = 1.0
+        (self.run / "report.json").write_text(json.dumps(self.report))
+        output = self.root / "results"
+        with self.assertRaisesRegex(ValueError, "mae"):
+            consolidate(self.manifest, output, execute=True)
+        self.assertFalse(output.exists())
 
     def test_valid_predictions_are_copied_without_modification(self):
         before = self.prediction_path.read_bytes()

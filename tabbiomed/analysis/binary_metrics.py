@@ -201,7 +201,11 @@ def load_prediction(path: Path) -> np.ndarray | None:
 
 
 def prediction_pairs(
-    directory: Path, variant: str, *, expected_folds: int | None = None
+    directory: Path,
+    variant: str,
+    *,
+    expected_folds: int | None = None,
+    report_units: list[dict[str, Any]] | None = None,
 ) -> tuple[list[tuple[np.ndarray, np.ndarray]], str]:
     if variant not in ("best", "default"):
         raise ValueError(variant)
@@ -218,7 +222,7 @@ def prediction_pairs(
         if expected_folds is not None and any((k >= expected_folds for k, _ in files)):
             raise ValueError(f"Unexpected outer-fold prediction: {directory}")
         units = [
-            (f"fold_{fold}", path, directory / f"test_labels_fold_{fold}.npy")
+            (fold, path, directory / f"test_labels_fold_{fold}.npy")
             for fold, path in files
         ]
     elif expected_folds:
@@ -226,14 +230,14 @@ def prediction_pairs(
     else:
         units = [
             (
-                "fixed",
+                None,
                 directory / f"predictions_{variant}.pt",
                 directory / "test_labels_fixed.npy",
             )
         ]
     pairs = []
     notes = []
-    for name, predictions, labels_path in units:
+    for fold, predictions, labels_path in units:
         try:
             proba = load_prediction(predictions)
             if proba is None:
@@ -254,7 +258,6 @@ def prediction_pairs(
                 or (scores > 1).any()
             ):
                 raise ValueError("invalid_binary_labels_or_probabilities")
-            pairs.append((labels, proba))
         except (
             OSError,
             RuntimeError,
@@ -264,7 +267,25 @@ def prediction_pairs(
             EOFError,
             pickle.UnpicklingError,
         ) as exc:
+            name = "fixed" if fold is None else f"fold_{fold}"
             notes.append(f"{name}:{exc}")
+            continue
+        # Keep conflicts outside the missing-file handler so they stop analysis.
+        if report_units is not None:
+            from sklearn.metrics import log_loss, roc_auc_score
+            from tabbiomed.results.predictions import validate_test_metrics
+
+            block = report_units[0 if fold is None else fold].get(variant)
+            recorded = {
+                key: _test_metric(block, key) for key in ("roc_auc", "log_loss")
+            }
+            computed = {}
+            if recorded["roc_auc"] is not None:
+                computed["roc_auc"] = roc_auc_score(labels, scores)
+            if recorded["log_loss"] is not None:
+                computed["log_loss"] = log_loss(labels, proba, labels=[0, 1])
+            validate_test_metrics(recorded, computed, predictions)
+        pairs.append((labels, proba))
     if expected_folds and len(pairs) != expected_folds:
         notes.append(f"available_folds_{len(pairs)}_of_{expected_folds}")
     return (pairs, ",".join(notes) or ("ok" if pairs else "no_predictions"))
@@ -357,9 +378,12 @@ def score_pair(
                         note=note,
                     )
                 )
+    units = _test_units(report, expected) if report is not None else None
     pairs = {
         variant: (
-            prediction_pairs(directory, variant, expected_folds=expected)
+            prediction_pairs(
+                directory, variant, expected_folds=expected, report_units=units
+            )
             if report is not None
             else ([], "missing_report")
         )

@@ -1,4 +1,4 @@
-"""Validation of saved test predictions before publication."""
+"""Validation of saved test predictions and reported metrics."""
 
 import math
 
@@ -15,6 +15,24 @@ def numeric_array(value, name):
     if array.dtype.kind not in "biuf" or not np.isfinite(array).all():
         raise ValueError(f"{name} must contain finite real numeric values")
     return array
+
+
+def validate_test_metrics(recorded, computed, path):
+    """Check each reported score, allowing undefined secondary metrics."""
+    for name, value in recorded.items():
+        if value is None or (isinstance(value, float) and not math.isfinite(value)):
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"Invalid saved test metric {name}: {path}")
+        key = name.lower()
+        actual = computed.get("roc_auc" if key == "auc" else key)
+        if actual is None or not math.isfinite(actual):
+            raise ValueError(f"Cannot recompute saved test metric {name}: {path}")
+        if not math.isclose(actual, value, rel_tol=1e-6, abs_tol=1e-7):
+            raise ValueError(
+                f"Saved test metric {name} disagrees with predictions "
+                f"(recorded {value}, recomputed {actual}): {path}"
+            )
 
 
 def validate_predictions(path, labels_path, metadata, test_metrics, primary_metric):
@@ -85,20 +103,8 @@ def validate_predictions(path, labels_path, metadata, test_metrics, primary_metr
         or not math.isfinite(recorded)
     ):
         raise ValueError("Saved primary test metric must be finite")
-    metric = primary_metric.lower()
-    if metric == "auc":
-        metric = "roc_auc"
     try:
-        computed = compute_metrics(labels, predictions, probabilities, objective=task)[
-            metric
-        ]
+        computed = compute_metrics(labels, predictions, probabilities, objective=task)
     except Exception as exc:
-        raise ValueError(
-            f"Cannot recompute primary test metric {primary_metric}: {path}"
-        ) from exc
-    if not math.isfinite(computed) or not math.isclose(
-        computed, recorded, rel_tol=1e-6, abs_tol=1e-7
-    ):
-        raise ValueError(
-            f"Saved primary test metric disagrees with predictions: {path}"
-        )
+        raise ValueError(f"Cannot recompute test metrics: {path}") from exc
+    validate_test_metrics(test_metrics, computed, path)
