@@ -31,14 +31,17 @@ def lc50(record):
     return math.log10(um), stratum
 
 
-# 1 = death-censored graft loss during follow-up, 0 = no loss and at least 3 years of
-# follow-up. Drops 12 recipients without loss followed for less than 3 years. Strata
-# (label|set) Discovery 71/6, V1 56/14, V2 66/10 (0/1).
+# Treat follow up days as time to graft loss or censoring. Exclude 98 recipients
+# censored before five years. The 3 later losses are negative at five years.
+# Strata (label|set) Discovery 35/6, V1 38/12, V2 37/9 (0/1).
 def graft_loss(record):
     c = record["characteristics"]
-    label = {"1": 1, "0": 0}[c["death censored graft loss"]]
-    if label == 0 and float(c["follow up days"]) < 3 * 365.25:
+    loss = {"1": True, "0": False}[c["death censored graft loss"]]
+    days = float(c["follow up days"])
+    horizon_days = 5 * 365.25
+    if not loss and days < horizon_days:
         return None
+    label = int(loss and days <= horizon_days)
     return label, f"{label}|{c['set']}"
 
 
@@ -99,7 +102,7 @@ TASKS = {
         task="binary",
         series=["GSE112927"],
         values="GSE112927_RAW.tar",
-        description="Death-censored kidney allograft loss during follow-up from whole-blood RNA-seq drawn before transplantation (GoCAR). Recipients without loss and with less than 3 years of follow-up are dropped. Features are the submitters' log2 values, normalized and batch-corrected across all samples, because NCBI has no counts for this series. Outer folds are stratified on label and sample set.",
+        description="Death-censored kidney allograft loss within 5 years of transplantation from pretransplant whole-blood RNA-seq (GoCAR). Recipients censored before 5 years are excluded. Graft losses after 5 years count as negatives. Features are the submitters' log2 values, normalized and batch-corrected across all samples, because NCBI has no counts for this series. Outer folds are stratified on label and sample set.",
     ),
     "tb_active_vs_latent": dict(
         rule=tb_active,

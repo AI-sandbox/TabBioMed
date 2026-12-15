@@ -21,3 +21,21 @@ class GeoDatasetRules(unittest.TestCase):
                 }
                 result = geo_datasets.uc_remission({"characteristics": characteristics})
                 self.assertEqual(result, expected)
+
+    def test_graft_loss_at_five_years(self):
+        for loss, days, expected in (
+            ("0", "1826", None),
+            ("0", "1826.25", (0, "0|V1")),
+            ("0", "2100", (0, "0|V1")),
+            ("1", "180", (1, "1|V1")),
+            ("1", "1826.25", (1, "1|V1")),
+            ("1", "1827", (0, "0|V1")),
+        ):
+            with self.subTest(loss=loss, days=days):
+                characteristics = {
+                    "set": "V1",
+                    "death censored graft loss": loss,
+                    "follow up days": days,
+                }
+                result = geo_datasets.graft_loss({"characteristics": characteristics})
+                self.assertEqual(result, expected)
