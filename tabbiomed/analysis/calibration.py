@@ -83,57 +83,65 @@ def ece(y, p, n_bins=N_BINS, strategy="uniform"):
     return float(tot)
 
 
-def _irls_logistic(X, y, offset=None, n_iter=100, tol=1e-10):
-    offset = np.zeros(len(y)) if offset is None else offset
-    beta = np.zeros(X.shape[1])
-    for _ in range(n_iter):
-        eta = np.clip(X @ beta + offset, -35, 35)
-        mu = 1 / (1 + np.exp(-eta))
-        w = np.maximum(mu * (1 - mu), 1e-12)
-        step = np.linalg.solve(
-            X.T @ (X * w[:, None]) + 1e-10 * np.eye(X.shape[1]), X.T @ (y - mu)
-        )
-        beta = beta + step
-        if np.max(np.abs(step)) < tol:
-            break
-    return beta
-
-
 def logistic_recal(y, p):
-    if np.unique(y).size < 2:
+    """Fit the calibration slope and, separately, the intercept at unit slope."""
+    from scipy.optimize import brentq
+    from scipy.special import expit, logit
+    from sklearn.exceptions import ConvergenceWarning
+    from sklearn.linear_model import LogisticRegression
+
+    y = np.asarray(y, dtype=float)
+    lp = logit(np.clip(np.asarray(p, dtype=float), EPS, 1 - EPS))
+    if np.unique(y).size < 2 or not np.isfinite(lp).all():
         return (np.nan, np.nan)
-    pc = np.clip(p, EPS, 1 - EPS)
-    lp = np.log(pc / (1 - pc))
-    ones = np.ones((len(y), 1))
+
+    # The fitted mean probability must equal prevalence. Shifting even the
+    # largest or smallest logit past that target brackets the unique root.
+    prevalence = y.mean()
+    target = logit(prevalence)
+    intercept = brentq(
+        lambda offset: expit(lp + offset).mean() - prevalence,
+        target - lp.max() - 1,
+        target - lp.min() + 1,
+    )
+
+    # Constant logits and complete or quasi-complete separation have no
+    # identifiable finite slope. The fixed-slope intercept is still defined.
+    pos, neg = lp[y == 1], lp[y == 0]
+    if pos.min() >= neg.max() or neg.min() >= pos.max():
+        return (np.nan, intercept)
+
+    scale = lp.std()
+    x = (lp - lp.mean()) / scale
+    model = LogisticRegression(penalty=None, solver="newton-cholesky", tol=1e-12)
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+        warnings.simplefilter("error", ConvergenceWarning)
         try:
-            slope = float(_irls_logistic(np.hstack([ones, lp[:, None]]), y)[1])
-        except Exception:
-            slope = np.nan
-        try:
-            intercept = float(_irls_logistic(ones, y, offset=lp)[0])
-        except Exception:
-            intercept = np.nan
-    return (slope, intercept)
+            model.fit(x[:, None], y)
+        except (ConvergenceWarning, np.linalg.LinAlgError):
+            return (np.nan, intercept)
+    return (float(model.coef_[0, 0] / scale), intercept)
 
 
 def lowess_curve(y, p, frac=2 / 3, grid=None):
     order = np.argsort(p)
     xs, ys = (p[order], y[order].astype(float))
     n = len(xs)
-    k = max(int(np.ceil(frac * n)), 2)
+    k = min(n, max(int(np.ceil(frac * n)), 2))
     if grid is None:
         grid = np.unique(np.quantile(xs, np.linspace(0, 1, 201)))
     fit = np.empty(len(grid))
     for i, g in enumerate(grid):
-        c = np.searchsorted(xs, g)
-        lo, hi = (max(c - k, 0), min(c + k, n))
-        d = np.abs(xs[lo:hi] - g)
-        sel = np.argpartition(d, min(k, len(d)) - 1)[:k]
-        xx, yy, dd = (xs[lo:hi][sel], ys[lo:hi][sel], d[sel])
-        h = max(dd.max(), 1e-12)
-        w = (1 - (dd / h) ** 3) ** 3
+        # Include every observation tied at the kth distance, even when
+        # the nearest k probabilities are identical.
+        d = np.abs(xs - g)
+        h = np.partition(d, k - 1)[k - 1]
+        sel = d <= h
+        xx, yy = xs[sel], ys[sel]
+        if h == 0:
+            fit[i] = yy.mean()
+            continue
+        w = (1 - (d[sel] / h) ** 3) ** 3
         sw = w.sum()
         if sw <= 0:
             fit[i] = yy.mean()

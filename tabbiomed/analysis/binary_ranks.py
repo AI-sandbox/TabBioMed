@@ -42,6 +42,7 @@ def mean_rank_table(frame):
 
 
 def agreement_tables(frame, threshold=2.0, top_k=3):
+    """Count a top-1 change only when the metrics have no winner in common."""
     rows = []
     frame = frame.sort_values(["model", "dataset"], kind="stable")
     for spec in ALT_METRICS:
@@ -51,12 +52,9 @@ def agreement_tables(frame, threshold=2.0, top_k=3):
         for dataset, group in both.groupby("dataset", sort=True):
             roc, alt = (group.roc_auc_rank, group[f"{key}_rank"])
             n = len(group)
-            roc_order = group.sort_values(
-                ["roc_auc_rank", "roc_auc"], ascending=[True, False]
-            )
-            alt_order = group.sort_values(
-                [f"{key}_rank", key], ascending=[True, not spec["higher_is_better"]]
-            )
+            # Average ranks can put a tied first place above rank 1.
+            roc_winners = set(group.loc[roc == roc.min(), "model"])
+            alt_winners = set(group.loc[alt == alt.min(), "model"])
             roc_set = set(group.nsmallest(top_k, "roc_auc_rank").model)
             alt_set = set(group.nsmallest(top_k, f"{key}_rank").model)
             imbalance = group.imbalance_ratio.iloc[0]
@@ -76,9 +74,9 @@ def agreement_tables(frame, threshold=2.0, top_k=3):
                     kendall_tau=float(kendalltau(roc, alt).statistic)
                     if n >= 3
                     else np.nan,
-                    top1_flipped=roc_order.model.iloc[0] != alt_order.model.iloc[0],
-                    roc_top1=roc_order.model.iloc[0],
-                    alt_top1=alt_order.model.iloc[0],
+                    top1_flipped=roc_winners.isdisjoint(alt_winners),
+                    roc_top1=" | ".join(sorted(roc_winners)),
+                    alt_top1=" | ".join(sorted(alt_winners)),
                     top_k_jaccard=len(roc_set & alt_set) / len(roc_set | alt_set),
                 )
             )

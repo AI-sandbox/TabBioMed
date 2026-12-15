@@ -363,6 +363,32 @@ class AnalysisWorkflow(unittest.TestCase):
         )
         self.assertFalse(valid_split_identity({}, info))
 
+    def test_binary_top1_change_requires_disjoint_winner_sets(self):
+        from tabbiomed.analysis.binary_ranks import agreement_tables
+
+        frame = pd.DataFrame(
+            {
+                "dataset": "example",
+                "imbalance_ratio": 1.5,
+                "model": ["A", "B", "C", "D"],
+                "roc_auc": [0.9, 0.9, 0.8, 0.7],
+                "pr_auc": [0.7, 0.8, 0.8, 0.6],
+                "log_loss": [0.2, 0.1, 0.3, 0.4],
+                "brier": [0.3, 0.2, 0.1, 0.1],
+                "ece": [0.4, 0.3, 0.2, 0.1],
+            }
+        )
+        summary, detail = agreement_tables(frame.iloc[::-1])
+        self.assertEqual(
+            summary.set_index("metric").top1_flips.to_dict(),
+            {"pr_auc": 0, "log_loss": 0, "brier": 1, "ece": 1},
+        )
+        self.assertTrue(detail.roc_top1.eq("A | B").all())
+        winners = detail.set_index("metric").alt_top1
+        self.assertEqual(winners["pr_auc"], "B | C")
+        self.assertEqual(winners["log_loss"], "B")
+        self.assertEqual(winners["brier"], "C | D")
+
     def test_analysis_scopes_work_with_different_model_counts(self):
         from dataclasses import replace
         from tabbiomed.analysis.common import load_benchmark_models_config

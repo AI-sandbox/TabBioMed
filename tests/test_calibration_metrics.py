@@ -6,10 +6,53 @@ from tabbiomed.analysis.calibration import (
     compute_metrics,
     compute_metrics_multiclass,
     ece,
+    logistic_recal,
+    lowess_curve,
+    lowess_errors,
 )
 
 
 class CalibrationMetrics(unittest.TestCase):
+    def test_extreme_constant_forecast_has_only_a_calibration_intercept(self):
+        y = np.repeat([0, 1], [80, 20])
+        for value in (0.01, 0.99):
+            with self.subTest(probability=value):
+                slope, intercept = logistic_recal(y, np.full(len(y), value))
+                self.assertTrue(np.isnan(slope))
+                expected = np.log(0.2 / 0.8) - np.log(value / (1 - value))
+                self.assertAlmostEqual(intercept, expected)
+
+    def test_slope_uses_free_intercept_and_intercept_uses_unit_slope(self):
+        from scipy.special import expit, logit
+
+        p = np.repeat([0.01, 0.02], 10)
+        y = np.repeat([0, 1, 0, 1], [8, 2, 7, 3])
+        slope, intercept = logistic_recal(y, p)
+        expected = (logit(0.3) - logit(0.2)) / (logit(0.02) - logit(0.01))
+        self.assertAlmostEqual(slope, expected)
+        self.assertAlmostEqual(expit(logit(p) + intercept).mean(), y.mean())
+
+    def test_separation_has_no_finite_calibration_slope(self):
+        y = np.array([0, 0, 1, 1])
+        for p in ([0, 0, 1, 1], [0.9, 0.5, 0.5, 0.1]):
+            slope, intercept = logistic_recal(y, p)
+            self.assertTrue(np.isnan(slope))
+            self.assertAlmostEqual(intercept, 0)
+
+    def test_lowess_constant_probabilities_use_all_labels(self):
+        y = np.repeat([0, 1], [80, 20])
+        p = np.full(len(y), 0.5)
+        for labels in (y, y[::-1]):
+            np.testing.assert_allclose(lowess_errors(labels, p), [0.3, 0.3, 0.3])
+
+    def test_lowess_includes_all_ties_in_a_local_neighborhood(self):
+        p = np.repeat([0.25, 0.75], [8, 2])
+        y = np.repeat([0, 1, 0], [5, 3, 2])
+        for idx in (np.arange(len(y)), np.random.default_rng(42).permutation(len(y))):
+            _, fitted = lowess_curve(y[idx], p[idx], grid=[0.25, 0.5])
+            # At the midpoint every observation is equally far away.
+            np.testing.assert_allclose(fitted, [3 / 8, 3 / 10])
+
     def test_single_class_binary_metrics_keep_defined_scores(self):
         from sklearn.metrics import log_loss
 

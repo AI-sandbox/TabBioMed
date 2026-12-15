@@ -264,6 +264,7 @@ def main():
         selected_variants=scores.selected_variant.value_counts().to_dict(),
         ece_bins=15,
         imbalance_threshold=2,
+        top1_policy="A change means the two metrics have no winner in common. Tied winners are separated by ' | '.",
         top_k=3,
     )
     if args.verify_paper:

@@ -10,7 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 from tabbiomed.analysis.results import BENCHMARK_PLAN, RESULTS, build_results
-from tabbiomed.analysis.ranks import run_cd_pipeline
+from tabbiomed.analysis.ranks import CONSTANT_ROW_POLICY, run_cd_pipeline
 from tabbiomed.analysis.common import (
     load_benchmark_models_config,
     load_include_datasets,
@@ -46,8 +46,8 @@ def main() -> None:
         "n_reports": len(frame),
         "selection_rule": "complete Tuned, otherwise complete Default, otherwise failure",
         "cv_aggregation": "all expected outer folds averaged before variant fallback",
-        "normalization": "min-max over successful scores within each scope, best 1 and worst 0",
-        "constant_row_policy": "all scores 0",
+        "normalization": "Per-dataset min-max scaling gives the best success 1 and the worst 0 when scores differ.",
+        "constant_row_policy": CONSTANT_ROW_POLICY,
         "failure_score": 0,
         "tie_method": "average",
     }

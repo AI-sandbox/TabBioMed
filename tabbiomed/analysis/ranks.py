@@ -17,6 +17,10 @@ ALPHA = 0.05
 POOL_BINARY_CLASSIFICATION: tuple[str, ...] = ("binary", "classification")
 POOL_REGRESSION: tuple[str, ...] = ("regression", "multiregression")
 GLOBAL_CD_SCOPE_TAG = "global_all_tasks"
+CONSTANT_ROW_POLICY = (
+    "When all successful scores are equal, each success receives 1. "
+    "Failures always receive 0, including when every model fails."
+)
 
 
 def _summary_dict_for_json(out: dict[str, Any]) -> dict[str, Any]:
@@ -465,8 +469,8 @@ def friedman_analysis(
         "blocking": "all_datasets_tuned_default_failure_zero",
         "selection_rule": "complete Tuned test result, otherwise complete Default test result, otherwise failure",
         "cv_aggregation": "mean over every expected outer fold, before variant fallback",
-        "failure_policy": "normalized score 0, tied with the worst successful model",
-        "constant_row_policy": "all scores 0, including failures",
+        "failure_policy": "normalized score 0, tied with the worst success only when successful scores vary",
+        "constant_row_policy": CONSTANT_ROW_POLICY,
         "pooled_tasks": list(pooled_task_names) if pooled_task_names else None,
         "task": scope_tag if scope == "task" else None,
         "global_cd_all_tasks": scope == "global",
@@ -495,7 +499,7 @@ def friedman_analysis(
         "significant_0.05": False,
         "nemenyi": None,
         "wilcoxon_holm": None,
-        "wilcoxon_plot_note": "Per-dataset min-max scores, with failures assigned 0 and tied with the worst success.",
+        "wilcoxon_plot_note": "Per-dataset min-max scores, with failures assigned 0.",
         "wilcoxon_diagram_avg_ranks": ranks.mean(axis=0),
         "ranks": ranks,
         "normalized_scores": normalized,
