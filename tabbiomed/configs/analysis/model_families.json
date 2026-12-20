@@ -1,5 +1,6 @@
 {
   "exclude_from_expected_benchmark": [],
+  "model_domains": {"GeneICL": ["trans"]},
   "regression_optional_missing_models": [
     "FirePFN",
     "HyperFast",

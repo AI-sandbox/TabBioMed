@@ -33,14 +33,14 @@ A code or curation PR can merge before benchmarking finishes. Record the intende
 - [ ] Record the stable model ID, package and checkpoint versions, supported tasks, defaults and HPO policy, hardware and timing protocol, and known pretraining overlap.
 - [ ] Run on the pinned dataset revision and verify coverage. Count completed, failed, and pending runs against the eligible tasks. Record unsupported tasks separately and resolve pending runs before publishing the model's rankings.
 - [ ] Consolidate and publish the model's reports, timings, test predictions and labels, and any HPO histories. Keep the published dataset revision unchanged.
-- [ ] Add the model profile and paper or implementation reference to the leaderboard. Refit Elo in both model pools for every eligible scope, regenerate the timing data, and check that the leaderboard shows the expected coverage.
+- [ ] Add the model profile and paper or implementation reference to the leaderboard. Refit Elo and recompute Improvability in both model pools for every eligible scope, regenerate the timing data, and check that the leaderboard shows the expected coverage. A new best result on a split can change other models' Improvability.
 
 ### Adding a dataset
 
 - [ ] Record the stable dataset ID, source revision and license, target and metric, task type and domain, split protocol and hashes, missingness, shared observation groups, and known pretraining overlap.
 - [ ] Pin a new dataset revision and retain the previous revision for reproduction. Reuse prior evaluations on the datasets whose inputs, splits, and evaluation protocol still match.
 - [ ] Run the new dataset for every eligible model. Keep it out of the default rankings until each eligible model has a completed evaluation or a documented benchmark failure. Record unsupported tasks separately.
-- [ ] Consolidate and publish the new results. Rebuild both Elo pools and timings, and verify that the dataset appears in the atlas and the correct task, domain, and missingness filters.
+- [ ] Consolidate and publish the new results. Rebuild Elo, Improvability and timings in both model pools, and verify that the dataset appears in the atlas and the correct task, domain, and missingness filters.
 
 ### Before publishing either change
 

@@ -15,6 +15,7 @@ COMMANDS = {
     ),
     "model-summary": ("tables.model_summary", "--output", "model_summary"),
     "elo": ("figures.elo", "--output", "elo"),
+    "improvability": ("figures.improvability", "--output", "improvability"),
     "cd": ("figures.cd", "--plots-dir", "cd"),
     "elo-regimes": ("figures.elo_regimes", "--output-dir", "elo_regimes"),
     "elo-domains": ("figures.elo_domains", "--output-dir", "elo_domains"),

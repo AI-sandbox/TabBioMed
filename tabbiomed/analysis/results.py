@@ -29,7 +29,12 @@ def _test_metric(block: Any, metric: str) -> float | None:
 
 
 def read_result(
-    model: str, dataset: str, info: dict[str, Any], *, root: Path = RESULTS
+    model: str,
+    dataset: str,
+    info: dict[str, Any],
+    *,
+    root: Path = RESULTS,
+    include_splits: bool = False,
 ) -> dict[str, Any]:
     path = root / model / dataset / "report.json"
     payload = path.read_bytes()
@@ -59,6 +64,7 @@ def read_result(
     default_only = not report["hpo_enabled"]
     scores: dict[str, float | None] = {}
     counts: dict[str, int] = {}
+    splits = {}
     for variant in ("default", "best"):
         values = [
             (
@@ -69,6 +75,8 @@ def read_result(
             for unit in units
         ]
         counts[variant] = sum((value is not None for value in values))
+        if include_splits:
+            splits["tuned" if variant == "best" else "default"] = values
         scores[variant] = (
             float(np.mean(values)) if counts[variant] == len(units) else None
         )
@@ -96,6 +104,7 @@ def read_result(
         "n_tuned_splits": counts["best"],
         "report_path": str(path),
         "report_sha256": hashlib.sha256(payload).hexdigest(),
+        **({"split_results": splits} if include_splits else {}),
     }
 
 

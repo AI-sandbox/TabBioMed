@@ -1,7 +1,7 @@
 from __future__ import annotations
 from tabbiomed.analysis.paths import PLAN, MODEL_FAMILIES, read_plan
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +40,7 @@ class BenchmarkModelsConfig:
     regression_optional_missing_models: frozenset[str]
     expected_models_binary_classification: tuple[str, ...]
     expected_models_regression: tuple[str, ...]
+    model_domains: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _parse_model_families_payload(data: dict[str, Any]) -> dict[str, str]:
@@ -69,6 +70,7 @@ def load_benchmark_models_config(
         classification_only,
         models,
         tuple((m for m in models if m not in classification_only)),
+        data.get("model_domains", {}),
     )
 
 

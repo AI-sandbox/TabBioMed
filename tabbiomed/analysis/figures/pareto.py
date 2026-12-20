@@ -145,12 +145,12 @@ def unit_timing_rates(unit, variant):
     )
 
 
-def collect_timings(metrics, selections, plan):
+def collect_timings(metrics, selections, plan, *, root=RESULTS):
     matrix = metrics.set_index(["model", "dataset", "variant"]).sort_index()
 
     def read(selection):
         model, dataset = (selection["model"], selection["dataset"])
-        path = RESULTS / model / dataset / "report.json"
+        path = root / model / dataset / "report.json"
         if sha(path) != selection["report_sha256"]:
             raise ValueError(f"Main report changed since the Elo analysis: {path}")
         report = json.loads(path.read_text())

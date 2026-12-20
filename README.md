@@ -147,7 +147,7 @@ results = pd.read_parquet(
 print(results.head())
 ```
 
-Use a fresh environment to download results and reproduce Elo rankings without installing PyTorch. Run these commands from the repository root.
+Use a fresh environment to download results and reproduce Elo and Improvability rankings without installing PyTorch. Run these commands from the repository root.
 
 ```bash
 uv venv --python 3.12 .venv-analysis
@@ -155,9 +155,12 @@ source .venv-analysis/bin/activate
 uv pip install -e ".[analysis]"
 tabbiomed results download --table
 tabbiomed analyze elo --output outputs/elo
+tabbiomed analyze improvability
 ```
 
-The table download is optional. Elo fetches its own compact reports from the pinned release. Use `tabbiomed analyze pca --output outputs/pca` to generate the PCA comparison figures. Full paper reproduction reads saved PyTorch predictions.
+The table download is optional. Both ranking commands fetch compact reports from the pinned release. Improvability measures the percentage of error a configuration could remove by matching the best result on each outer split. Lower is better. The command writes a CSV, separate Default and Tuned bars, and Pareto plots for training, inference and total time. Add `--view selected` for one entry per model or `--local-only` to exclude API models before scoring.
+
+Use `tabbiomed analyze pca --output outputs/pca` to generate the PCA comparison figures. Full paper reproduction reads saved PyTorch predictions.
 
 ```bash
 uv pip install -e ".[analysis,train]"
