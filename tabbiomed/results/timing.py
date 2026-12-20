@@ -21,7 +21,11 @@ def sum_known(*values):
 def canonical(value, key=None):
     """Apply the checkpoint and nonfinite-value conversions used by the public export."""
     if isinstance(value, dict):
-        return {k: canonical(v, k) for k, v in value.items() if k != "custom_model_dir"}
+        return {
+            k: canonical(v, k)
+            for k, v in value.items()
+            if k not in ("custom_model_dir", "disk_offload_dir")
+        }
     if isinstance(value, list):
         return [canonical(v, key) for v in value]
     if key == "base_tabpfn_path" and isinstance(value, str):

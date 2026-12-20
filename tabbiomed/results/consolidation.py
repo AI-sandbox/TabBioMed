@@ -501,7 +501,11 @@ def _consolidate_evaluations(manifest, output, log_dir, results, *, execute):
                     target.mkdir()
                     for filename, source in result.artifacts.items():
                         copy_verified(source, target / filename)
-                    write_json(target / "report.json", result.report)
+                    report_sha = write_json(target / "report.json", result.report)
+                    write_json(
+                        target / "timing.json",
+                        dict(result.timing, report_sha256=report_sha),
+                    )
                     result.evidence.verify()
                     history = prepare_history(
                         target / "report.json",
