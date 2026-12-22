@@ -232,12 +232,12 @@ class DatasetWorkflow(unittest.TestCase):
             [
                 sys.executable,
                 "-c",
-                "from tabbiomed.tabbiomed_datasets import all_datasets\nfrom tabbiomed.data import catalog\nassert len(all_datasets)==len(catalog())==94\nprint(len(all_datasets))",
+                "from tabbiomed.tabbiomed_datasets import all_datasets\nfrom tabbiomed.data import catalog\nassert len(all_datasets)==len(catalog())==99\nprint(len(all_datasets))",
             ],
             text=True,
         )
-        self.assertEqual(output.strip(), "94")
-        self.assertEqual(len(read_catalog()), 94)
+        self.assertEqual(output.strip(), "99")
+        self.assertEqual(len(read_catalog()), 99)
 
     def test_unknown_dataset_is_rejected_without_network(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,4 +1,11 @@
 {
   "extends": "benchmark.json",
+  "datasets": {
+    "b_all_prednisolone_lc50": {},
+    "kidney_transplant_graft_loss": {},
+    "tb_active_vs_latent": {},
+    "pediatric_crohn_complication": {},
+    "pediatric_uc_steroid_remission": {}
+  },
   "include_registered_results": true
 }

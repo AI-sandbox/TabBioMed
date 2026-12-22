@@ -197457,6 +197457,180 @@
         ]
       },
       "split_metadata": {}
+    },
+    "b_all_prednisolone_lc50": {
+      "metadata": {
+        "name": "b_all_prednisolone_lc50",
+        "task": "regression",
+        "num_samples": 71,
+        "num_features": 19360,
+        "cat_idx": [],
+        "label": "transcriptomics",
+        "source": "GEO_GSE115525",
+        "description": "log10 ex vivo prednisolone LC50 (uM) of diagnostic B-lineage ALL samples (St. Jude Total XVI). Values outside the tested range keep the submitter's placeholders (0.0075 and 1006 uM). Outer folds are stratified on sensitive (<0.1), intermediate and resistant (>=64 uM).",
+        "split_strategy": "cv",
+        "license": "No explicit dataset license",
+        "license_url": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115525",
+        "citation": "Autry et al. (2020). Integrative genomic analyses reveal mechanisms of glucocorticoid resistance in acute lymphoblastic leukemia. Nature Cancer. DOI 10.1038/s43018-020-0037-3. PMID 32885175.",
+        "source_series": [
+          "GSE115525"
+        ],
+        "source_sha256": {
+          "Human.GRCh38.p13.annot.tsv.gz": "a0b6ff49b0851334c709edbd52ae9c80ae998d66d9a30185de364ffb4a59efea",
+          "GSE115525_series_matrix.txt.gz": "aaf54abfd61c8b8169ad0106a026d9188663c040203f2d73feaed770341229db",
+          "GSE115525_raw_counts_GRCh38.p13_NCBI.tsv.gz": "81410f4f36ef7960e9fc0e97688f7520aa450b25538871de7607339e42ec4820"
+        },
+        "source_doi": "10.1038/s43018-020-0037-3",
+        "primary_metric": "mse",
+        "target_description": "The target is the base-10 logarithm of the ex vivo prednisolone LC50 in micromolar units, measured in diagnostic B-lineage ALL samples from St. Jude Total XVI. The source uses 0.0075 and 1,006 \u00b5M for values outside the assay range. These values are retained. Outer folds balance sensitive, intermediate and resistant samples. The metric is mean squared error on the log scale.",
+        "preprocessing": "Gene identifiers follow the NCBI human GRCh38.p13 annotation. The curator uses protein-coding genes and normalizes each sample to counts per million before taking log2(CPM + 1). The quality checks require at least 100,000 protein-coding counts and a median correlation of at least 0.5 with the other retained libraries. Constant features are excluded. All remaining features are numeric and complete."
+      },
+      "metadata_sha256": "e6cd9a0f590b84ad95138f8368194a21917296493e2e68911738433077e8f85f",
+      "features_sha256": "2e742d934dd3c3cacc04f2c38ebb91153cf50ce4094fd592a7cc1e2f2f5abea7",
+      "targets_sha256": "38ce0c938c103ce221efd3e89ce9a8c802687bdfcfa995c60df6d7e298f46ba9",
+      "splits_sha256": "b37dee69eb83394a4b29fd90b99005a9125a5ad7ab1e3d35337d7f2f37b007e0"
+    },
+    "kidney_transplant_graft_loss": {
+      "metadata": {
+        "name": "kidney_transplant_graft_loss",
+        "task": "binary",
+        "num_samples": 137,
+        "num_features": 19292,
+        "cat_idx": [],
+        "label": "transcriptomics",
+        "source": "GEO_GSE112927",
+        "description": "Death-censored kidney allograft loss within 5 years of transplantation from pretransplant whole-blood RNA-seq (GoCAR). Recipients censored before 5 years are excluded. Graft losses after 5 years count as negatives. Features are the submitters' log2 values, normalized and batch-corrected across all samples, because NCBI has no counts for this series. Outer folds are stratified on label and sample set.",
+        "split_strategy": "cv",
+        "num_classes": 2,
+        "license": "No explicit dataset license",
+        "license_url": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE112927",
+        "citation": "Zhang et al. (2019). Pretransplant transcriptomic signature in peripheral blood predicts early acute rejection. JCI Insight. DOI 10.1172/jci.insight.127543. PMID 31167967.",
+        "source_series": [
+          "GSE112927"
+        ],
+        "source_sha256": {
+          "GSE112927_series_matrix.txt.gz": "4b3762fc3478cfd2c92eb80f42f867a2dfdd4139e56229dda3e76e3b151c41d8",
+          "GSE112927_RAW.tar": "2ca2500cd97d7d1028bcb369734f6a447215c9789c1ff3138f313cf0d5792217"
+        },
+        "source_doi": "10.1172/jci.insight.127543",
+        "primary_metric": "roc_auc",
+        "target_description": "The input is whole-blood RNA collected before transplantation in GoCAR. The positive class is death-censored graft loss within five years (27 recipients). The cohort excludes 98 recipients with insufficient follow-up and no observed loss. The three graft losses after five years count as negative at the five-year horizon. Outer folds balance outcome and study sample set. The metric is ROC AUC.",
+        "preprocessing": "The source supplies normalized, batch-adjusted log2 expression values computed across the study. These adjustments precede cross-validation. Feature names follow the original source order. The source label 1-Mar occurs twice. The two columns remain separate and have distinct feature indices. Constant features are excluded. All remaining features are numeric and complete."
+      },
+      "metadata_sha256": "b38567cedcef977a0cadafc0ab344ff6850f7e6b521b2470f24228a85db404cc",
+      "features_sha256": "6f317cb9b4d2cf418c76f01493536efcf5ab8011bcc633ddd8aa07fcafce5a30",
+      "targets_sha256": "16975e8687e034be7f33d965e59895b8dca9757fd76800afd39a7ce29977918d",
+      "splits_sha256": "96d0b8b873b9857cb8ee4ab7448573f6df185728ab57ce6b718f791af71623cf"
+    },
+    "tb_active_vs_latent": {
+      "metadata": {
+        "name": "tb_active_vs_latent",
+        "task": "binary",
+        "num_samples": 191,
+        "num_features": 19400,
+        "cat_idx": [],
+        "label": "transcriptomics",
+        "source": "GEO_GSE107995",
+        "description": "Active tuberculosis versus latent TB infection from whole-blood RNA-seq of the London, South Africa and Leicester cohorts (Leicester baseline visits only). Outer folds are stratified on label and cohort.",
+        "split_strategy": "cv",
+        "num_classes": 2,
+        "license": "No explicit dataset license",
+        "license_url": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107995",
+        "citation": "Singhania et al. (2018). A modular transcriptional signature identifies phenotypic heterogeneity of human tuberculosis infection. Nature Communications. DOI 10.1038/s41467-018-04579-w. PMID 29921861.",
+        "source_series": [
+          "GSE107991",
+          "GSE107992",
+          "GSE107994"
+        ],
+        "source_sha256": {
+          "Human.GRCh38.p13.annot.tsv.gz": "a0b6ff49b0851334c709edbd52ae9c80ae998d66d9a30185de364ffb4a59efea",
+          "GSE107991_series_matrix.txt.gz": "a1a5379b1d8472a8bb80e00795470d19094993df36eaa1b607883b8272bd2105",
+          "GSE107991_raw_counts_GRCh38.p13_NCBI.tsv.gz": "ea6e75ac0ef088bbc2aea4cffe9e5e86d9e1a4c180f4702612796012e2e79aea",
+          "GSE107992_series_matrix.txt.gz": "2239896224c96cc8f1c40ede63d97e12d95d69d10cc320ae57047e438fc6dc03",
+          "GSE107992_raw_counts_GRCh38.p13_NCBI.tsv.gz": "a8e54e14507dc27d759f2e2a74166817b741d10a92b900c51aaced131525a8d2",
+          "GSE107994_series_matrix.txt.gz": "4f89a0d64a10599096b4065be927d17c81f423f391b178af725fecf51da544cb",
+          "GSE107994_raw_counts_GRCh38.p13_NCBI.tsv.gz": "783203b217cc7dc55739542184dea725c771287060c1b980cd1907c0e698455d"
+        },
+        "source_doi": "10.1038/s41467-018-04579-w",
+        "primary_metric": "roc_auc",
+        "target_description": "The positive class is active TB (90 samples) and the negative class is latent infection (101 samples). Whole-blood RNA comes from London, South Africa and Leicester (GSE107991, GSE107992 and GSE107994). The cohort excludes controls and latent infection progressors. Only baseline visits from Leicester remain. The folds balance label and cohort, so performance measures prediction within this cohort mix. The metric is ROC AUC.",
+        "preprocessing": "Gene identifiers follow the NCBI human GRCh38.p13 annotation. The curator uses protein-coding genes and normalizes each sample to counts per million before taking log2(CPM + 1). The quality checks require at least 100,000 protein-coding counts and a median correlation of at least 0.5 with the other retained libraries. Constant features are excluded. All remaining features are numeric and complete."
+      },
+      "metadata_sha256": "8a533b71cf83f4121ea1f10d5420e79ddbd689f22bb72a066a5850ca9d9e9a2c",
+      "features_sha256": "537df2e786dc60127c4ab27891e457d748518cfa621365319739a269081edfa3",
+      "targets_sha256": "a605bc2d12c6477ee5c21293198c41fc338e70434494556f1c5ca8e92c02e69d",
+      "splits_sha256": "9a6eee6290b46abf84f5dd91bd07257720f8aae4cbc5f913bc6f157ae54233fc"
+    },
+    "pediatric_crohn_complication": {
+      "metadata": {
+        "name": "pediatric_crohn_complication",
+        "task": "binary",
+        "num_samples": 210,
+        "num_features": 19174,
+        "cat_idx": [],
+        "label": "transcriptomics",
+        "source": "GEO_GSE93624",
+        "description": "Progression to stricturing or penetrating disease (Montreal B2/B3) within 3 years of diagnosis in pediatric Crohn's disease, from ileal biopsy RNA-seq at diagnosis (RISK). All patients were complication-free (B1) for at least 90 days after diagnosis. Outer folds are stratified on the label.",
+        "split_strategy": "cv",
+        "num_classes": 2,
+        "license": "No explicit dataset license",
+        "license_url": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE93624",
+        "citation": "Marigorta et al. (2017). Transcriptional risk scores link GWAS to eQTLs and predict complications in Crohn's disease. Nature Genetics. DOI 10.1038/ng.3936. PMID 28805827.",
+        "source_series": [
+          "GSE93624"
+        ],
+        "source_sha256": {
+          "Human.GRCh38.p13.annot.tsv.gz": "a0b6ff49b0851334c709edbd52ae9c80ae998d66d9a30185de364ffb4a59efea",
+          "GSE93624_series_matrix.txt.gz": "3538096cb0b741b028c3b5f4cb2f9e874ece18203557ab5db3af859af4be94c4",
+          "GSE93624_raw_counts_GRCh38.p13_NCBI.tsv.gz": "b76448b74985b2d07e4a979f24779643b56741bbcdc703f88ded0b3be769604f"
+        },
+        "source_doi": "10.1038/ng.3936",
+        "primary_metric": "roc_auc",
+        "target_description": "The task uses diagnostic ileal biopsy RNA from the pediatric RISK cohort. The positive class is progression to stricturing or penetrating disease within three years (27 patients). All patients had inflammatory disease without these complications for at least the first 90 days after diagnosis. The folds balance outcome. The metric is ROC AUC.",
+        "preprocessing": "Gene identifiers follow the NCBI human GRCh38.p13 annotation. The curator uses protein-coding genes and normalizes each sample to counts per million before taking log2(CPM + 1). The quality checks require at least 100,000 protein-coding counts and a median correlation of at least 0.5 with the other retained libraries. Constant features are excluded. All remaining features are numeric and complete."
+      },
+      "metadata_sha256": "b7799e3e81aae7d7371b2df7d10019e8b4e93f5966a19dd8bf4c7143eeb3abc5",
+      "features_sha256": "236d9380d01722242a17c69072a7184a4b1a7dbce77838669a1791dc5e998c9e",
+      "targets_sha256": "f56ab03812f5d9f9e9c70702c4215da88bcdb28e1478b15d3876ccae7737771f",
+      "splits_sha256": "e8429b5fa4f27e01fc5d8ac9db498b89e9f459e252b23a5613538a68e16f8faa"
+    },
+    "pediatric_uc_steroid_remission": {
+      "metadata": {
+        "name": "pediatric_uc_steroid_remission",
+        "task": "binary",
+        "num_samples": 152,
+        "num_features": 19290,
+        "cat_idx": [],
+        "label": "transcriptomics",
+        "source": "GEO_GSE109142",
+        "description": "Week-4 remission of newly diagnosed moderate-to-severe pediatric ulcerative colitis (baseline PUCAI >= 35) treated with oral or intravenous corticosteroids, from pretreatment rectal biopsy RNA-seq (PROTECT). Outer folds are stratified on label and treatment route.",
+        "split_strategy": "cv",
+        "num_classes": 2,
+        "license": "No explicit dataset license",
+        "license_url": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE109142",
+        "citation": "Haberman et al. (2019). Ulcerative colitis mucosal transcriptomes reveal mitochondriopathy and personalized mechanisms underlying disease severity and treatment response. Nature Communications. DOI 10.1038/s41467-018-07841-3. PMID 30604764.",
+        "source_series": [
+          "GSE109142"
+        ],
+        "source_sha256": {
+          "Human.GRCh38.p13.annot.tsv.gz": "a0b6ff49b0851334c709edbd52ae9c80ae998d66d9a30185de364ffb4a59efea",
+          "GSE109142_series_matrix.txt.gz": "f4a54de3c90095a3ae59e91190fc2f1efe7cab337aac5e096504d40fba24702a",
+          "GSE109142_raw_counts_GRCh38.p13_NCBI.tsv.gz": "5c45b213bdee248f203229fc5aa0db5d7d41bad5c60a8b78fd22f57693d671d8"
+        },
+        "source_doi": "10.1038/s41467-018-07841-3",
+        "primary_metric": "roc_auc",
+        "target_description": "The task uses pretreatment rectal biopsy RNA from the pediatric PROTECT cohort. Included patients had newly diagnosed ulcerative colitis, a baseline PUCAI score of at least 35 and oral or intravenous corticosteroid treatment. The positive class is remission at week four (75 patients). The folds balance remission and treatment route. The metric is ROC AUC.",
+        "preprocessing": "Gene identifiers follow the NCBI human GRCh38.p13 annotation. The curator uses protein-coding genes and normalizes each sample to counts per million before taking log2(CPM + 1). The quality checks require at least 100,000 protein-coding counts and a median correlation of at least 0.5 with the other retained libraries. Constant features are excluded. All remaining features are numeric and complete."
+      },
+      "metadata_sha256": "110d23fcb9fec41c5f8e344637b5a66e5fef488985c58c7fb4a2a1170e837d36",
+      "features_sha256": "a1f18c682e176c783a5e39ddcd305dcb12f99611d444fd2457d012e35474a0de",
+      "targets_sha256": "c30576ff7e22ba73d6cb45dc9df879bd5cb137e26028a241e544bcad6cc0d285",
+      "splits_sha256": "a4ddff996826da39e20ffec51cf09cbcbefba8675d89e8b45e3f564d4510e2dc"
     }
   }
 }

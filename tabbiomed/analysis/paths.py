@@ -53,6 +53,7 @@ def read_plan(path):
     plan = json.loads(path.read_text())
     if "extends" in plan:
         reference = json.loads((path.parent / plan["extends"]).read_text())
+        reference["datasets"].update(plan.get("datasets", {}))
         models = reference["models"]
         if plan.get("include_registered_results"):
             from tabbiomed.models import all_models, get_model_spec

@@ -143,7 +143,7 @@ class AnalysisWorkflow(unittest.TestCase):
             living.write_bytes((CONFIG / "living.json").read_bytes())
             (root / "unrelated").mkdir()
             with patch("tabbiomed.analysis.paths.RESULTS", root):
-                self.assertEqual(read_plan(living), base)
+                self.assertEqual(read_plan(living)["models"], base["models"])
                 before = load_benchmark_models_config(plan_path=living)
                 self.assertEqual(before.expected_models_binary_classification, ("KNN",))
                 (root / "RandomForest").mkdir()
@@ -506,10 +506,11 @@ class AnalysisWorkflow(unittest.TestCase):
                 self.assertTrue((output / "calibration_example_hist.png").is_file())
 
     def test_paper_assets_and_reproduction_stages_are_packaged(self):
-        from tabbiomed.analysis.paths import CONFIG, TEMPLATES
+        from tabbiomed.analysis.paths import CONFIG, TEMPLATES, read_plan
 
-        profile = json.loads((CONFIG / "benchmark.json").read_text())
-        self.assertEqual(set(profile["datasets"]), set(catalog()))
+        profile = read_plan(CONFIG / "benchmark.json")
+        self.assertEqual(len(profile["datasets"]), 94)
+        self.assertEqual(list(read_plan(CONFIG / "living.json")["datasets"]), list(catalog()))
         self.assertEqual(len(profile["models"]), 23)
         from tabbiomed.models import BENCHMARK_MODELS
 
