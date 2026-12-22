@@ -1,6 +1,6 @@
 # External PCA
 
-The `pca500` profile evaluates TabPFNv2.5, RealTabPFNv2.5 and TabICLv2 on the 36 released datasets with more than 2,000 features. Both Default and HPO use external PCA capped at 500 components, limited further by training rows and nonconstant columns. Imputation uses training-column means, with zero for entirely unobserved columns. Imputation and PCA are fitted within each training partition, including inner HPO folds.
+The `pca500` profile evaluates TabPFNv2.5, RealTabPFNv2.5 and TabICLv2 on the 41 released datasets with more than 2,000 features. Both Default and HPO use external PCA capped at 500 components, limited further by training rows and nonconstant columns. Imputation uses training-column means, with zero for entirely unobserved columns. Imputation and PCA are fitted within each training partition, including inner HPO folds.
 
 Native model search choices remain available, including PFN preprocessing, SVD, polynomial features, checkpoints and regression target transformations. Default remains eligible for validation selection. The ordinary six-hour fixed-split and two-hour outer-fold selection budgets, 100 official attempts and 200-attempt trajectory collection remain unchanged.
 
@@ -10,7 +10,7 @@ Run one complete pair:
 tabbiomed run --profile pca500 --model TabPFNv2.5 --dataset true_fluorescence --gpu
 ```
 
-Prepare all 108 model/dataset pairs:
+Prepare all 123 model/dataset pairs.
 
 ```bash
 tabbiomed jobs prepare --profile pca500 --directory jobs/pca500 --gpu-partition gpu --gpu-type a5500

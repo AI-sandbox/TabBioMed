@@ -77,7 +77,7 @@ class PCAProfile(unittest.TestCase):
                         self.assertIs(parameters["pca_impute_missing"], True)
                         self.assertEqual(parameters["pca_imputation_strategy"], "mean")
 
-    def test_full_plan_has_108_complete_pairs_and_forwards_profile(self):
+    def test_full_plan_covers_eligible_pairs_and_forwards_profile(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             with patch("tabbiomed.slurm.subprocess.check_output") as sbatch:
@@ -88,15 +88,14 @@ class PCAProfile(unittest.TestCase):
                 sbatch.assert_not_called()
             plan = json.loads((root / "manifest.json").read_text())
             tasks = plan["tasks"]
-            self.assertEqual(len(tasks), 108)
-            self.assertEqual(len({t["dataset"] for t in tasks}), 36)
-            self.assertEqual({t["model"] for t in tasks}, set(PCA_MODELS))
-            reference = catalog()
-            self.assertTrue(
-                all(
-                    reference[t["dataset"]]["metadata"]["num_features"] > 2000
-                    for t in tasks
-                )
+            expected = [
+                (model, name)
+                for name, entry in catalog().items()
+                if entry["metadata"]["num_features"] > 2000
+                for model in PCA_MODELS
+            ]
+            self.assertCountEqual(
+                [(t["model"], t["dataset"]) for t in tasks], expected
             )
             self.assertEqual(len(scripts), 1)
             script = scripts[0].read_text()
