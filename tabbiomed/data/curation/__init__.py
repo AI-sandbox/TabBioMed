@@ -21,6 +21,7 @@ SOURCES = {
     "moleculenet": "moleculenet_datasets",
     "multiomics": "multiomics_datasets",
     "music": "music_datasets",
+    "nhanes-dsst": "nhanes_dsst",
     "openml": "openml_datasets",
     "parkinson-speech": "parkinson_speech_measures",
     "patientcare": "patientcare_datasets",

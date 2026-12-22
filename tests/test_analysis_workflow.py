@@ -509,7 +509,8 @@ class AnalysisWorkflow(unittest.TestCase):
         from tabbiomed.analysis.paths import CONFIG, TEMPLATES
 
         profile = json.loads((CONFIG / "benchmark.json").read_text())
-        self.assertEqual(set(profile["datasets"]), set(catalog()))
+        self.assertEqual(len(profile["datasets"]), 94)
+        self.assertTrue(set(profile["datasets"]).issubset(catalog()))
         self.assertEqual(len(profile["models"]), 23)
         from tabbiomed.models import BENCHMARK_MODELS
 

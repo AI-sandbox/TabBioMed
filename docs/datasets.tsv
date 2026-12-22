@@ -93,3 +93,4 @@ pima_diabetes	binary	768	8	openml	OpenML_Dataset_ID_37
 Cardiovascular-Disease-dataset	binary	68606	11	talent	Talent Benchmark Dataset - Cardiovascular-Disease-dataset
 lymphography	binary	142	18	openml	OpenML_Dataset_ID_10
 VitalDB	binary	6388	57	vitaldb	VitalDB
+NHANES_DSST	regression	3014	41	nhanes-dsst	CDC/NCHS National Health and Nutrition Examination Survey 2011-2012 and 2013-2014

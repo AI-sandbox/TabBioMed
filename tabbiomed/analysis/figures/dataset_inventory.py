@@ -140,6 +140,7 @@ DEFAULT_SOURCE_MAP = {
     "sc_muraro_celltype": "Muraro Pancreas",
     "CDC_Diabetes_Health_Indicators": "CDC BRFSS",
     "National_Health_and_Nutrition_Health_Survey": "NHANES",
+    "NHANES_DSST": "NHANES",
 }
 SOURCE_PROVENANCE = {
     "PatientCare": "EHR Dataset for Patient Treatment Classification, Mujiono Sadikin (2020), version 1. Mendeley Data, DOI: 10.17632/7kv3rctx7m.1.",
