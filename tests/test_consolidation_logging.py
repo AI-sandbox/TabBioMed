@@ -7,10 +7,12 @@ from unittest.mock import patch
 import numpy as np
 
 from tabbiomed.results.consolidation import consolidate, Evaluation
+from tabbiomed.results.io import digest
 from tabbiomed.results.schema import public_block
 from tabbiomed.results.sources import Evidence, validate_labels
 from tabbiomed.results.selection import inferred_failure
 from tabbiomed.results.hpo import normalized_trial
+from tabbiomed.results.timing import canonical
 
 
 class ConsolidationLogging(unittest.TestCase):
@@ -48,6 +50,31 @@ class ConsolidationLogging(unittest.TestCase):
             self.assertTrue((output / "LinearModel/example/timing.json").is_file())
             for name in ("preflight.json", "prepared.json", "installed.json"):
                 self.assertFalse(list(root.rglob(name)))
+
+    def test_hpo_preview_pairs_timing_with_staged_report(self):
+        def check_history(report, source, **kwargs):
+            timing = json.loads(report.with_name("timing.json").read_text())
+            self.assertEqual(timing["report_sha256"], digest(report))
+            self.assertEqual(timing["dataset_split_sha256"], kwargs["split_sha256"])
+            return evaluation
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest, evaluation = self.fixture(root)
+            evaluation.report["hpo_enabled"] = True
+            evaluation.source_path = manifest
+            evaluation.timing["dataset_split_sha256"] = "split"
+            with (
+                patch("tabbiomed.results.consolidation.prepare_manifest", return_value=[evaluation]),
+                patch("tabbiomed.results.hpo.prepare_history", side_effect=check_history) as history,
+            ):
+                consolidate(manifest, root / "results")
+                history.assert_called_once()
+            self.assertFalse((root / "results").exists())
+
+    def test_timing_ignores_local_offload_directory(self):
+        params = {"model": {"disk_offload_dir": "/scratch/job", "seed": 42}}
+        self.assertEqual(canonical(params), {"model": {"seed": 42}})
 
     def test_optional_logs_can_be_inside_results(self):
         with tempfile.TemporaryDirectory() as temporary:
