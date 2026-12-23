@@ -70,6 +70,11 @@ lightpfn2 = ["tabbiomed[train]", "lightpfn==2.0.1", "torch==2.13.0"]
 tabsil = ["tabbiomed[train]"]
 kumo = ["tabbiomed[train]", "structured-data-models==0.3.0"]
 seldon = ["tabbiomed[train]", "neuralk-oss==0.4.0"]
+lattice = [
+    "tabbiomed[train]",
+    "hachure-lattice==1.0.1",
+    "lattice-mt @ git+https://github.com/hachure-ai/Lattice-MT.git@5379eab0fed87576e5cc1d2fb29be36f05e5594e",
+]
 kernels = ["tabbiomed[train]", "neo-ls-svm==0.3.0"]
 xrfm = [
     "tabbiomed[train]",

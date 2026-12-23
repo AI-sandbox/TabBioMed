@@ -93,5 +93,28 @@
     "sha256": {
       "tabpfn-v3.5-20260909.safetensors": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
     }
+  },
+  "lattice": {
+    "repo_id": "hachure-ai/Lattice",
+    "revision": "38d704ff3495ed36d97a473f9f321a791f7d9eea",
+    "sha256": {
+      "cls.ckpt": "f9a08e55e7b17a216ed11c22d2f684fc2d26a4abe0040c68862a1d52f6eb80fb",
+      "reg.ckpt": "e521bbb883384336bb1bcb559fbe03e24d420acf7701f38ee1f2bb34b69359c9"
+    }
+  },
+  "lattice_tiny": {
+    "repo_id": "hachure-ai/Lattice-tiny",
+    "revision": "c0ea3161d222fca03ef5474e365083995aeeceaa",
+    "sha256": {
+      "cls.ckpt": "bcc6c0a3b397111ad5b9f2bfa18666f4ca41affadf07757e5d5f1e4c3489d091",
+      "reg.ckpt": "e6fbd8ef48ae229ac686a4f2dadc197fc744fb32c5b2d41e55fab5e3c373ef4d"
+    }
+  },
+  "lattice_mt": {
+    "repo_id": "hachure-ai/Lattice-MT",
+    "revision": "801c56fbcf6417bba3964804c0d92131c8726e8c",
+    "sha256": {
+      "lattice-mt.pt": "49a714a91375288db14edc80b655402cd3a6565e51f77bbb626644bfd1e2b9b2"
+    }
   }
 }

@@ -24,6 +24,8 @@
     "Kumo-Tabular": "Foundation models",
     "Kumo-Tabular-Medium": "Foundation models",
     "Kumo-Tabular-Small": "Foundation models",
+    "Lattice": "Foundation models",
+    "Lattice-tiny": "Foundation models",
     "KNN": "Baselines",
     "SVM": "Baselines",
     "NeoLsSVM": "Baselines",
