@@ -4,6 +4,7 @@ from __future__ import annotations
 from tabbiomed.analysis.paths import MODEL_FAMILIES, CONFIG, PROCESSED, OUTPUT as _OUTPUT_ROOT
 from tabbiomed.analysis.downloads import ensure_results
 from tabbiomed.analysis.datasets import load_benchmark
+from tabbiomed.analysis.figures.source_dependence import groups_in_scope
 import argparse
 from datetime import datetime, timezone
 import json
@@ -356,7 +357,8 @@ def main():
     metadata["domain"] = [
         json.loads(Path(p).read_text())["label"] for p in metadata.metadata_path
     ]
-    metadata = assign_panels(metadata, json.loads(args.groups.read_text())["groups"])
+    groups = json.loads(args.groups.read_text())["groups"]
+    metadata = assign_panels(metadata, groups_in_scope(groups, plan["datasets"]))
     if set(metadata.dataset) != set(plan["datasets"]):
         raise ValueError("Domain inputs differ from the configured dataset scope")
     inputs = prepare_domain_inputs(raw, models).merge(

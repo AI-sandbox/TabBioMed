@@ -25,10 +25,10 @@ class PublicPackage(unittest.TestCase):
         )
         self.assertTrue(training <= {Requirement(spec).name for spec in extras["train"]})
 
-    def test_catalog_and_selected_collection_endpoints(self):
+    def test_catalog_scope_and_selected_collection_endpoints(self):
         names = dataset_names()
-        self.assertEqual(len(names), 95)
-        self.assertEqual(len(set(names)), 95)
+        self.assertEqual(len(names), 100)
+        self.assertEqual(len(set(names)), 100)
         self.assertEqual(
             {n for n in names if n.startswith("SIDER_")},
             {"SIDER_gastro", "SIDER_nervous"},

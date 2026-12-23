@@ -143,7 +143,7 @@ class AnalysisWorkflow(unittest.TestCase):
             living.write_bytes((CONFIG / "living.json").read_bytes())
             (root / "unrelated").mkdir()
             with patch("tabbiomed.analysis.paths.RESULTS", root):
-                self.assertEqual(read_plan(living), base)
+                self.assertEqual(read_plan(living)["models"], base["models"])
                 before = load_benchmark_models_config(plan_path=living)
                 self.assertEqual(before.expected_models_binary_classification, ("KNN",))
                 (root / "RandomForest").mkdir()
@@ -166,6 +166,19 @@ class AnalysisWorkflow(unittest.TestCase):
         self.assertEqual(partition, {"a": "shared", "e": "singleton::e"})
         with self.assertRaisesRegex(ValueError, "Duplicate shared-observation"):
             observation_partition(["a"], {"one": ["a"], "two": ["a"]})
+
+    def test_shared_groups_follow_the_analysis_plan(self):
+        from tabbiomed.analysis.figures.source_dependence import load_groups, partition
+        from tabbiomed.analysis.paths import CONFIG, read_plan
+
+        paper = read_plan(CONFIG / "benchmark.json")["datasets"]
+        living = read_plan(CONFIG / "living.json")["datasets"]
+        age = "National_Health_and_Nutrition_Health_Survey"
+        for groups in load_groups(paper)[:2]:
+            self.assertEqual(partition(groups, paper)[age], f"singleton::{age}")
+        for groups in load_groups(living)[:2]:
+            labels = partition(groups, living)
+            self.assertEqual(labels[age], labels["NHANES_DSST"])
 
     def test_paper_profile_keeps_packaged_scope(self):
         from tabbiomed.analysis import reproduce
@@ -506,11 +519,11 @@ class AnalysisWorkflow(unittest.TestCase):
                 self.assertTrue((output / "calibration_example_hist.png").is_file())
 
     def test_paper_assets_and_reproduction_stages_are_packaged(self):
-        from tabbiomed.analysis.paths import CONFIG, TEMPLATES
+        from tabbiomed.analysis.paths import CONFIG, TEMPLATES, read_plan
 
-        profile = json.loads((CONFIG / "benchmark.json").read_text())
+        profile = read_plan(CONFIG / "benchmark.json")
         self.assertEqual(len(profile["datasets"]), 94)
-        self.assertTrue(set(profile["datasets"]).issubset(catalog()))
+        self.assertEqual(list(read_plan(CONFIG / "living.json")["datasets"]), list(catalog()))
         self.assertEqual(len(profile["models"]), 23)
         from tabbiomed.models import BENCHMARK_MODELS
 

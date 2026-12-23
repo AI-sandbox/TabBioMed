@@ -4,6 +4,7 @@ from __future__ import annotations
 from tabbiomed.analysis.paths import CONFIG, PROCESSED, OUTPUT as _OUTPUT_ROOT
 from tabbiomed.analysis.downloads import ensure_results
 from tabbiomed.analysis.datasets import load_benchmark
+from tabbiomed.data import dataset_names
 import argparse
 from datetime import datetime, timezone
 import json
@@ -56,6 +57,18 @@ def partition(groups, datasets):
     return result
 
 
+def groups_in_scope(groups, datasets):
+    """Keep singleton labels stable when a related task is outside the plan."""
+    available = set(datasets)
+    partition(groups, available.union(dataset_names()))
+    scoped = {}
+    for name, members in groups.items():
+        active = [d for d in members if d in available]
+        if len(active) > 1:
+            scoped[name] = active
+    return scoped
+
+
 def load_groups(datasets, shared_path=SHARED, families_path=FAMILIES):
     same_x = json.loads(shared_path.read_text())["groups"]
     definitions = json.loads(families_path.read_text())["families"]
@@ -67,8 +80,8 @@ def load_groups(datasets, shared_path=SHARED, families_path=FAMILIES):
                 raise ValueError(f"Unknown shared-sample group: {group}")
             members.extend(same_x[group])
         families[name] = sorted(members)
-    partition(same_x, datasets)
-    partition(families, datasets)
+    same_x = groups_in_scope(same_x, datasets)
+    families = groups_in_scope(families, datasets)
     exclusions = dict(same_x)
     for name, members in families.items():
         if name in exclusions and set(exclusions[name]) != set(members):
@@ -284,7 +297,7 @@ def main():
         )
         inputs = prepare_case(raw, models, "all_tasks")
         shared, families, exclusions = load_groups(metadata.dataset)
-        if (
+        if BENCHMARK_PLAN == CONFIG / "benchmark.json" and (
             len(set(partition(shared, metadata.dataset).values())),
             len(set(partition(families, metadata.dataset).values())),
             len(exclusions),
