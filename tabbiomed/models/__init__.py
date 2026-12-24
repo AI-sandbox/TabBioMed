@@ -230,6 +230,15 @@ register_model(
 )
 
 register_model(
+    "Thinkcat-Small",
+    "tabbiomed.models.model_definitions.thinkcat:ThinkcatSmall",
+    aliases=("thinkcat", "thinkcat-small"),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
+register_model(
     "LightPFN-2",
     "tabbiomed.models.lightpfn2:LightPFN2",
     hpo_enabled=False,

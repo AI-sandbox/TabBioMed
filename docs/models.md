@@ -297,3 +297,35 @@ and input transfer. The prediction timer includes input and output transfer.
 .venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
 tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
 ```
+
+### Thinkcat-Small
+
+`Thinkcat-Small` runs zero-shot in-context inference using `thinkcat==1.0.2`
+at its default configuration (`size="small"`, `mode="default"`,
+`max_context=200_000`, `use_kv_cache=True`) and no HPO. The final fit uses the
+combined training and validation rows. It passes declared categorical feature
+indices directly and handles missing values natively. Multi-output regression
+fits one regressor per target.
+
+The separate classification (27.8M) and regression (28.8M) checkpoints load
+from `Thinkcat-Labs/Thinkcat` at tag `v1.0.0` (commit
+`4c3453c7486e9428a4e7a8ab4f9db71c59a2a890`). It was pretrained exclusively on
+synthetic tabular data. The code is Apache-2.0 licensed and the weights use the
+Thinkcat Non-Commercial Model License v1.0.
+[Release](https://github.com/Thinkcat-Labs/Thinkcat/releases/tag/v1.0.2) ·
+[Model card](https://huggingface.co/Thinkcat-Labs/Thinkcat)
+
+Install `thinkcat` in a dedicated Python 3.12 GPU environment and prefetch the
+pinned checkpoints before running offline:
+
+```bash
+uv venv --python 3.12 .venv-thinkcat
+uv pip install --python .venv-thinkcat/bin/python -e '.[thinkcat]'
+.venv-thinkcat/bin/hf download Thinkcat-Labs/Thinkcat \
+    config.json small/classifier.safetensors small/regressor.safetensors \
+    --revision 4c3453c7486e9428a4e7a8ab4f9db71c59a2a890
+.venv-thinkcat/bin/tabbiomed run --model Thinkcat-Small --dataset pima_diabetes --gpu
+```
+
+For Slurm, select `--models Thinkcat-Small` and pass the dedicated
+environment's interpreter with `--python`.
