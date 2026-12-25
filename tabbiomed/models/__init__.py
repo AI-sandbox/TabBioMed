@@ -229,6 +229,19 @@ register_model(
     requires_separate_env=True,
 )
 
+for _name, _class, _names in (
+    ("Thinkcat-Small", "ThinkcatSmall", ("thinkcat", "thinkcat-small")),
+    ("Thinkcat-Small-Fast", "ThinkcatSmallFast", ("thinkcat-fast", "thinkcat-small-fast")),
+):
+    register_model(
+        _name,
+        f"tabbiomed.models.model_definitions.thinkcat:{_class}",
+        aliases=_names,
+        hpo_enabled=False,
+        gpu=True,
+        requires_separate_env=True,
+    )
+
 register_model(
     "LightPFN-2",
     "tabbiomed.models.lightpfn2:LightPFN2",
