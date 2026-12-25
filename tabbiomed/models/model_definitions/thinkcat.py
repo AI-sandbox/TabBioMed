@@ -7,11 +7,13 @@ HUB_REVISION = "4c3453c7486e9428a4e7a8ab4f9db71c59a2a890"
 
 
 class ThinkcatSmall(BaseModel):
+    mode = "default"
+
     @classmethod
     def get_default_params(cls):
         return {
             "size": "small",
-            "mode": "default",
+            "mode": cls.mode,
             "max_context": 200_000,
             "use_kv_cache": True,
             "repo_id": HUB_REPO,
@@ -46,10 +48,14 @@ class ThinkcatSmall(BaseModel):
         device = "cpu"
         if args.use_gpu:
             device = f"cuda:{args.gpu_ids[0]}" if args.gpu_ids else "cuda"
-        cat_idx = list(args.cat_idx) if getattr(args, "cat_idx", None) else None
+        cat_idx = [] if getattr(args, "cat_idx", None) is None else list(args.cat_idx)
         self.model = estimator(
             **self.params,
             device=device,
             random_state=args.seed,
             categorical_indices=cat_idx,
         )
+
+
+class ThinkcatSmallFast(ThinkcatSmall):
+    mode = "fast"

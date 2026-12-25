@@ -300,12 +300,14 @@ tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
 
 ### Thinkcat-Small
 
-`Thinkcat-Small` runs zero-shot in-context inference using `thinkcat==1.0.2`
-at its default configuration (`size="small"`, `mode="default"`,
-`max_context=200_000`, `use_kv_cache=True`) and no HPO. The final fit uses the
-combined training and validation rows. It passes declared categorical feature
-indices directly and handles missing values natively. Multi-output regression
-fits one regressor per target.
+`Thinkcat-Small` and `Thinkcat-Small-Fast` run zero-shot in-context inference
+using `thinkcat==1.0.2` with `size="small"`, `max_context=200_000`,
+`use_kv_cache=True`, and no HPO, using `mode="default"` (16 ensemble members)
+and `mode="fast"` (8 ensemble members), respectively. The final fit uses the
+combined training and validation rows. Both entries pass declared categorical
+feature indices directly (preserving empty lists `[]` so numerical low-cardinality
+columns are not inferred as categorical) and handle missing values natively.
+Multi-output regression fits one regressor per target.
 
 The separate classification (27.8M) and regression (28.8M) checkpoints load
 from `Thinkcat-Labs/Thinkcat` at tag `v1.0.0` (commit
@@ -316,7 +318,9 @@ Thinkcat Non-Commercial Model License v1.0.
 [Model card](https://huggingface.co/Thinkcat-Labs/Thinkcat)
 
 Install `thinkcat` in a dedicated Python 3.12 GPU environment and prefetch the
-pinned checkpoints before running offline:
+pinned checkpoints before running offline. On 24 GB GPUs (e.g., RTX A5500),
+setting `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` reduces allocator
+fragmentation on the largest datasets:
 
 ```bash
 uv venv --python 3.12 .venv-thinkcat
@@ -324,8 +328,9 @@ uv pip install --python .venv-thinkcat/bin/python -e '.[thinkcat]'
 .venv-thinkcat/bin/hf download Thinkcat-Labs/Thinkcat \
     config.json small/classifier.safetensors small/regressor.safetensors \
     --revision 4c3453c7486e9428a4e7a8ab4f9db71c59a2a890
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 .venv-thinkcat/bin/tabbiomed run --model Thinkcat-Small --dataset pima_diabetes --gpu
 ```
 
-For Slurm, select `--models Thinkcat-Small` and pass the dedicated
-environment's interpreter with `--python`.
+For Slurm, select `--models Thinkcat-Small Thinkcat-Small-Fast` and pass the
+dedicated environment's interpreter with `--python`.

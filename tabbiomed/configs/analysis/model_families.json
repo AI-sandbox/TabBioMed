@@ -50,6 +50,7 @@
     "iLTM": "Foundation models",
     "Causilo-1.5": "Foundation models",
     "Causilo-1.5-Light": "Foundation models",
-    "Thinkcat-Small": "Foundation models"
+    "Thinkcat-Small": "Foundation models",
+    "Thinkcat-Small-Fast": "Foundation models"
   }
 }
