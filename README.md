@@ -61,6 +61,7 @@ Model-specific extras include the training dependencies. For example, `uv pip in
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
 | `xrfm` | xRFM, requiring Linux and CUDA |
 | `geneicl` | GeneICL |
+| `prts` | PRTS |
 
 TabPFN-Wide uses a different TabPFN version. Install it in its own environment.
 

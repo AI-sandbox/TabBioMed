@@ -299,6 +299,15 @@ register_model(
 )
 
 register_model(
+    "PRTS",
+    "tabbiomed.models.model_definitions.prts:PRTS",
+    tasks=TASKS,
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=False,
+)
+
+register_model(
     "LimiX-2-1016",
     "tabbiomed.models.model_definitions.limix:LimiX2",
     aliases=("limix",),

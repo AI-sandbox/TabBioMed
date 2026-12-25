@@ -71,6 +71,13 @@
       "R20RFs20Yv_s0.pt": "326fc5968ffe50e615d22ad44a329846ab2f6c02de76829586926460d65b74d0"
     }
   },
+  "prts": {
+    "repo_id": "HanZiwww/PRTS",
+    "revision": "bea4d1a9ff0044dfc2616348dfdeeb58defa2659",
+    "sha256": {
+      "prts.pt": "a189221c588e2404efe97e91e3cd5d0aa08b47de9633823fa17df20d02bfaa4c"
+    }
+  },
   "hyperfast": {
     "urls": {
       "hyperfast.ckpt": "https://ndownloader.figshare.com/files/43484094"

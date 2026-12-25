@@ -1,6 +1,6 @@
 {
   "exclude_from_expected_benchmark": [],
-  "model_domains": {"GeneICL": ["trans"]},
+  "model_domains": {"GeneICL": ["trans"], "PRTS": ["trans"]},
   "regression_optional_missing_models": [
     "FirePFN",
     "HyperFast",
@@ -38,6 +38,7 @@
     "TabPFN-Wide": "Foundation models",
     "RealTabPFNv2.5": "Foundation models",
     "GeneICL": "Foundation models",
+    "PRTS": "Foundation models",
     "TabICLv2": "Foundation models",
     "TabDPT": "Foundation models",
     "TabOmicsv2.5x1": "Foundation models",

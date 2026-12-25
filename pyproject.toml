@@ -58,6 +58,10 @@ limix = [
 tabicl = ["tabbiomed[train]", "tabicl==2.0.2"]
 tabdpt = ["tabbiomed[train]", "tabdpt==1.1.12"]
 geneicl = ["tabbiomed[train]", "geneicl==1.1.0"]
+prts = [
+    "tabbiomed[train]",
+    "prts @ git+https://github.com/Hanziwww/PRTS.git@41efb9e88c53de87ebcd5416563b41c98358e983#subdirectory=prts",
+]
 hyperfast = ["tabbiomed[train]", "hyperfast==1.1.1"]
 iltm = ["tabbiomed[train]", "iltm==0.1.6"]
 firepfn = [

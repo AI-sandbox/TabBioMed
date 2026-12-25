@@ -170,6 +170,23 @@ combined training and validation rows as support. Classification and regression
 use the frozen seed-0 checkpoints `C20RFbal_s0.pt` and `R20RFs20Yv_s0.pt` from
 `BoevaLab/GeneICL` at commit `5b5558f5ba74b5fdcbb0be4a7b15e83f4714520f`.
 
+### PRTS
+
+Install PRTS v1.0.0 with `uv pip install -e ".[prts]"`. PRTS runs frozen
+in-context inference without HPO using the upstream Thinking preset (four
+forward passes with per-member random column codes and per-member class
+permutations on classification) and bfloat16 autocast on CUDA. Expression
+scaling (`prts.core.task.detect_scale` followed by `to_ln`) is determined from
+the support rows during `fit` and applied identically to query rows. The model
+handles missing values natively and standardizes each feature internally on the
+support rows. Classification supports up to 64 classes natively; regression
+reports the analytical mean of the pooled 999-quantile predictive distribution
+(`QuantileDistribution.mean`) to match TabBioMed's MSE/RMSE objective, and
+multi-output regression fits one regressor per target. The final fit uses the
+combined training and validation rows as support without subsampling. The
+checkpoint `prts.pt` comes from `HanZiwww/PRTS` at revision
+`bea4d1a9ff0044dfc2616348dfdeeb58defa2659` (Apache-2.0).
+
 ### LimiX-2-1016
 
 Install `uv pip install -e '.[limix]'` in a separate Python 3.12 environment.
