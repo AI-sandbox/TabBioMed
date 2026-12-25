@@ -297,3 +297,42 @@ and input transfer. The prediction timer includes input and output transfer.
 .venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
 tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
 ```
+
+### TabPOINT
+
+`TabPOINT` runs the frozen in-context protocol from `rgklab/tabpoint` v0.3.0
+(pinned to commit `babf3efe0c4e9ca058ce8b571117621afa6087a6`) with no HPO.
+One shared checkpoint serves binary classification, multiclass classification,
+regression, and multi-output regression (one independent regressor per target).
+The final fit uses the combined training and validation rows and evaluates on
+the held-out test split.
+
+The wrapper passes missing values directly and converts feature arrays into
+DataFrames that preserve TabBioMed's declared categorical columns (`category`
+dtype) and numeric columns for TabPOINT's native encoder. It runs with
+`mode="default"`, `large_tables="full"` (8 views and 12 rounds on all tables),
+and `column_subsets_below_rows=0`. Above ten classes, TabPOINT uses its native
+error-correcting output coding (`POINT_ECOC_TASKS="min"`). On CUDA GPUs, it
+enables TabPOINT's compiled execution (`compile=True`, fused Triton kernels by
+default in v0.3.0) and activates FlashAttention-4 (`flash_attention_from=2048`)
+only when `flash_attn.cute` is installed on Hopper or newer GPUs.
+
+The weights are hosted in the gated repository `kingofabs/tabpoint` at commit
+`a1086a03f8cad284b420938a80de3176525696c0` (CC BY-NC 4.0; code under PolyForm
+Noncommercial License 1.0.0; benchmark evaluation and leaderboard publication
+are explicitly permitted). Accept the terms on Hugging Face and authenticate
+before prefetching.
+
+Install in a dedicated Python 3.12 environment with a CUDA build of PyTorch
+2.10 or newer (PyTorch 2.13.0 with CUDA 12.9 on RTX A5500):
+
+```bash
+uv pip install --torch-backend cu129 'torch==2.13.0+cu129'
+uv pip install -e '.[tabpoint]'
+python -m tabbiomed.models.model_definitions.tabpoint prefetch
+```
+
+Set `TABBIOMED_CHECKPOINTS` (or pass `custom_model_dir`) to share the downloaded
+`config.json` and `model.safetensors` across offline jobs (`HF_HUB_OFFLINE=1`).
+Optionally run `python -m tabbiomed.models.model_definitions.tabpoint warmup`
+on a GPU node with `TRITON_CACHE_DIR` set to precompile the Triton kernels.

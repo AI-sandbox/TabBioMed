@@ -93,5 +93,12 @@
     "sha256": {
       "tabpfn-v3.5-20260909.safetensors": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
     }
+  },
+  "tabpoint": {
+    "repo_id": "kingofabs/tabpoint",
+    "revision": "a1086a03f8cad284b420938a80de3176525696c0",
+    "sha256": {
+      "model.safetensors": "781069da9f588ff996733d047fdc1b4927a69f4eaa57a57e7a2066b0fb59ef4c"
+    }
   }
 }
