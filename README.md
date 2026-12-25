@@ -56,6 +56,7 @@ Model-specific extras include the training dependencies. For example, `uv pip in
 | `seldon` | Seldon and Seldon-Mini, in a separate GPU environment |
 | `firepfn` | FirePFN classification, in a separate Python 3.12 GPU environment |
 | `lightpfn2` | LightPFN-2, in a separate GPU environment |
+| `tabpoint` | TabPOINT, in a separate GPU environment with PyTorch 2.10 or later |
 | `tabsil` | [TabSil-1.5](docs/models.md#tabsil-15), with a separate GPU worker environment |
 | `kernels` | NeoLsSVM |
 | `causilo` | Causilo-1.5 and Causilo-1.5-Light, in a separate PyTorch 2.13 environment |
