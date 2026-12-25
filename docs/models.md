@@ -297,3 +297,52 @@ and input transfer. The prediction timer includes input and output transfer.
 .venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
 tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
 ```
+
+### RefineICL-2
+
+`RefineICL-2` runs the frozen native model (`thinking=False`) from
+`refineicl==2.0.0rc3` (commit `4794be330fa7b2c8b76c6100ffdc87688f8af3f2`) with
+its default eight-member ensemble, cached context (`cache_context=True`), and
+the benchmark seed, without HPO. The final fit uses the combined training and
+validation rows and scores the held-out test split. Classification uses the
+package's native error-correcting output codes above ten classes. Regression
+averages the 999 predicted quantiles and fits one independent regressor per
+target for multi-output tasks. The Thinking system (`thinking=True`) is
+currently paused while its unified upstream interface is finalized.
+
+TabBioMed passes missing values directly and converts columns listed in
+`cat_idx` into training-fitted `pandas.Categorical` columns (treating unseen
+query categories as missing) while restoring numeric dtypes for non-categorical
+columns.
+
+The classification and regression checkpoints come from
+`inclusionAI/LingSante-Pulse-RefineICL-2` at revision
+`f91ddf9cb99fe7d91e38b8eee359952ea00b6342` and are verified against the SHA-256
+digests in `tabbiomed/configs/model_checkpoints.json`. Set
+`TABBIOMED_CHECKPOINTS` to share downloads across runs, or supply
+`custom_model_dir` to use a local copy. The RefineICL-2 runtime and weights are
+distributed under the MIT + NO CLAUDE License (`MITNC-1.0`); the TabBioMed
+wrapper is licensed under Apache-2.0.
+[Model card](https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2)
+
+Because `refineicl==2.0.0rc3` requires newer versions of `numpy`, `scipy`,
+`scikit-learn`, `pyarrow`, `huggingface-hub`, and `torch` than the benchmark
+harness, install it in a separate Python 3.12 worker environment and point
+`TABBIOMED_REFINEICL_PYTHON` to that interpreter:
+
+```bash
+uv pip install -e '.[refineicl2]'
+uv venv --python 3.12 .venv-refineicl2
+export TABBIOMED_REFINEICL_PYTHON="$PWD/.venv-refineicl2/bin/python"
+export GIT_LFS_SKIP_SMUDGE=1
+uv pip install --python "$TABBIOMED_REFINEICL_PYTHON" --torch-backend cu129 \
+    'torch>=2.10,<2.13' 'huggingface-hub==1.14.0' 'numpy==2.4.4' \
+    'pandas==2.3.3' 'pyarrow==23.0.1' 'safetensors==0.7.0' \
+    'scikit-learn==1.8.0' 'scipy==1.17.1' 'threadpoolctl==3.6.0' \
+    'typing-extensions==4.15.0' \
+    'refineicl @ git+https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2@4794be330fa7b2c8b76c6100ffdc87688f8af3f2'
+tabbiomed run --model RefineICL-2 --dataset pima_diabetes --gpu
+```
+
+The fit timer includes worker startup and input transfer; the prediction timer
+includes input and output transfer.

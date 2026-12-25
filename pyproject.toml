@@ -68,6 +68,8 @@ firepfn = [
 lightpfn2 = ["tabbiomed[train]", "lightpfn==2.0.1", "torch==2.13.0"]
 # The tabsil==0.2.6 worker needs a separate scikit-learn installation (docs/models.md).
 tabsil = ["tabbiomed[train]"]
+# The refineicl==2.0.0rc3 worker needs its own Python 3.12 environment (docs/models.md).
+refineicl2 = ["tabbiomed[train]"]
 kumo = ["tabbiomed[train]", "structured-data-models==0.3.0"]
 seldon = ["tabbiomed[train]", "neuralk-oss==0.4.0"]
 kernels = ["tabbiomed[train]", "neo-ls-svm==0.3.0"]

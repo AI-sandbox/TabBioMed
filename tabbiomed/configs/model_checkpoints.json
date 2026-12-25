@@ -93,5 +93,15 @@
     "sha256": {
       "tabpfn-v3.5-20260909.safetensors": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
     }
+  },
+  "refineicl2": {
+    "repo_id": "inclusionAI/LingSante-Pulse-RefineICL-2",
+    "revision": "f91ddf9cb99fe7d91e38b8eee359952ea00b6342",
+    "sha256": {
+      "weights/classification/config.json": "6869746a27df516fd165ad775158adc44813949c282c78c8dce4d5d6bd8f69be",
+      "weights/classification/model.safetensors": "5a504566139911fda1c8723c00cb7f2d8596fd4c7d5d81de9896aa89d56f3dda",
+      "weights/regression/config.json": "f2bbc7e29fc1a29725ef8d3693b5ceba14fc24119df254643a100a4d5b6f6c37",
+      "weights/regression/model.safetensors": "eaa4ad856f8f81656a14d38e76506543961c2d1e98cfe0012668f0c4a5c6ba4b"
+    }
   }
 }
