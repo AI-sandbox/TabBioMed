@@ -313,4 +313,13 @@ for _name, _class in (("Seldon", "Seldon"), ("Seldon-Mini", "SeldonMini")):
         gpu=True, hpo_enabled=False, requires_separate_env=True,
     )
 
+register_model(
+    "RefineICL-2",
+    "tabbiomed.models.refineicl2:RefineICL2",
+    aliases=("refineicl2",),
+    hpo_enabled=False,
+    gpu=True,
+    requires_separate_env=True,
+)
+
 BENCHMARK_MODELS = tuple(all_models)

@@ -28,6 +28,7 @@ def resolve_checkpoint(family, filename, directory=None):
     folder = cache / family
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(str(path) + ".lock"):
         if not path.is_file():
             if "repo_id" in source:
