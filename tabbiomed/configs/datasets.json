@@ -197631,6 +197631,43 @@
       "features_sha256": "a1f18c682e176c783a5e39ddcd305dcb12f99611d444fd2457d012e35474a0de",
       "targets_sha256": "c30576ff7e22ba73d6cb45dc9df879bd5cb137e26028a241e544bcad6cc0d285",
       "splits_sha256": "a4ddff996826da39e20ffec51cf09cbcbefba8675d89e8b45e3f564d4510e2dc"
+    },
+    "NHANES_DSST": {
+      "metadata_sha256": "b1a77fb8bfe76344d0901e0e2cd95126bebcc23488c022f1b06b7c47bcafb477",
+      "features_sha256": "f15a0e8aac66e052f1c2d372cdda0e3c8c1b26aa4321af4ee05b9be8e955e4af",
+      "targets_sha256": "8a258a22ebbf3d13aa2f42db480e7d2bd696917c5c58c199b1ce7ebd30756259",
+      "splits_sha256": "5b9faaf1ed80f3e5546b4f4f204b5b735017a1460967d08057749e866a190e56",
+      "metadata": {
+        "name": "NHANES_DSST",
+        "task": "regression",
+        "num_samples": 3014,
+        "num_features": 41,
+        "cat_idx": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "label": "clinical & healthcare",
+        "source": "CDC/NCHS National Health and Nutrition Examination Survey 2011-2012 and 2013-2014",
+        "description": "Digit Symbol Substitution Test score (CFDDS, number of correct matches) in adults aged 60 or older. The 41 predictors follow Cobo-Arróniz et al. (2026), Table S1, doi 10.64898/2026.12.09.26370043. Preserve missing predictors and valid zero scores. Train and validate on 2011-2012 (80/20, seed 42) and test on 2013-2014. The test set shares 506 participants with the NHANES age-group task.",
+        "split_strategy": "fixed",
+        "curation_protocol": "nhanes_dsst_temporal_v1",
+        "license": "NCHS public-use data",
+        "license_url": "https://www.cdc.gov/nchs/policy/data-user-agreement.html",
+        "source_licenses": [
+          {
+            "id": "nhanes_2011_2014",
+            "title": "CDC/NCHS National Health and Nutrition Examination Survey 2011-2012 and 2013-2014",
+            "url": "https://wwwn.cdc.gov/nchs/nhanes/",
+            "license": "NCHS public-use data",
+            "license_url": "https://www.cdc.gov/nchs/policy/data-user-agreement.html",
+            "terms_url": "https://www.cdc.gov/nchs/policy/data-user-agreement.html"
+          }
+        ]
+      },
+      "split_metadata": {}
     }
   }
 }

@@ -98,3 +98,4 @@ kidney_transplant_graft_loss	binary	137	19292	geo	GEO_GSE112927
 tb_active_vs_latent	binary	191	19400	geo	GEO_GSE107995
 pediatric_crohn_complication	binary	210	19174	geo	GEO_GSE93624
 pediatric_uc_steroid_remission	binary	152	19290	geo	GEO_GSE109142
+NHANES_DSST	regression	3014	41	nhanes-dsst	CDC/NCHS National Health and Nutrition Examination Survey 2011-2012 and 2013-2014

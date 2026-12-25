@@ -167,6 +167,19 @@ class AnalysisWorkflow(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate shared-observation"):
             observation_partition(["a"], {"one": ["a"], "two": ["a"]})
 
+    def test_shared_groups_follow_the_analysis_plan(self):
+        from tabbiomed.analysis.figures.source_dependence import load_groups, partition
+        from tabbiomed.analysis.paths import CONFIG, read_plan
+
+        paper = read_plan(CONFIG / "benchmark.json")["datasets"]
+        living = read_plan(CONFIG / "living.json")["datasets"]
+        age = "National_Health_and_Nutrition_Health_Survey"
+        for groups in load_groups(paper)[:2]:
+            self.assertEqual(partition(groups, paper)[age], f"singleton::{age}")
+        for groups in load_groups(living)[:2]:
+            labels = partition(groups, living)
+            self.assertEqual(labels[age], labels["NHANES_DSST"])
+
     def test_paper_profile_keeps_packaged_scope(self):
         from tabbiomed.analysis import reproduce
         from tabbiomed.analysis.paths import CONFIG

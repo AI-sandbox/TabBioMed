@@ -1,5 +1,5 @@
 {
-  "description": "Verified shared observations in the current 94-task benchmark, as documented in the manuscript's dataset-dependence appendix. Unlisted datasets form singleton groups. These groups do not combine distinct cohorts solely because they share a repository.",
+  "description": "Verified shared observations across benchmark tasks. Unlisted datasets form singleton groups. These groups do not combine distinct cohorts solely because they share a repository.",
   "groups": {
     "1KG_HGDP": [
       "continental_1k", "continental_50k", "continental_50k_missing",
@@ -17,6 +17,7 @@
     ],
     "AVIDA_HTNFA": ["avida_htnfa_3mer", "avida_htnfa_esm2", "avida_htnfa_onehot"],
     "TMS_kidney": ["sc_muris_age", "sc_muris_celltype"],
-    "Thyroid_Garavan": ["sick", "thyroid"]
+    "Thyroid_Garavan": ["sick", "thyroid"],
+    "NHANES": ["National_Health_and_Nutrition_Health_Survey", "NHANES_DSST"]
   }
 }

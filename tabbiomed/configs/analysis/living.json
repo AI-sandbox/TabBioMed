@@ -5,7 +5,8 @@
     "kidney_transplant_graft_loss": {},
     "tb_active_vs_latent": {},
     "pediatric_crohn_complication": {},
-    "pediatric_uc_steroid_remission": {}
+    "pediatric_uc_steroid_remission": {},
+    "NHANES_DSST": {}
   },
   "include_registered_results": true
 }

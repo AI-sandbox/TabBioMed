@@ -232,12 +232,12 @@ class DatasetWorkflow(unittest.TestCase):
             [
                 sys.executable,
                 "-c",
-                "from tabbiomed.tabbiomed_datasets import all_datasets\nfrom tabbiomed.data import catalog\nassert len(all_datasets)==len(catalog())==99\nprint(len(all_datasets))",
+                "from tabbiomed.tabbiomed_datasets import all_datasets\n"
+                "print(len(all_datasets))",
             ],
             text=True,
         )
-        self.assertEqual(output.strip(), "99")
-        self.assertEqual(len(read_catalog()), 99)
+        self.assertEqual(int(output), len(read_catalog()))
 
     def test_unknown_dataset_is_rejected_without_network(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -246,6 +246,23 @@ class DatasetWorkflow(unittest.TestCase):
 
 
 class SourceCuration(unittest.TestCase):
+    def test_nhanes_preserves_raw_scores_and_missing_labs(self):
+        import pandas as pd
+        from tabbiomed.data.curation import nhanes_dsst
+
+        def read(raw, year, suffix, module, columns):
+            if module == "DEMO":
+                return pd.DataFrame({"RIDAGEYR": [60, 59, 71, 80]}, index=[1, 2, 3, 4])
+            if module == "CFQ":
+                return pd.DataFrame({"CFDDS": [62, np.nan, 18, 0]}, index=[4, 3, 2, 1])
+            return pd.DataFrame(1.0, index=[4], columns=columns)
+
+        with patch.object(nhanes_dsst, "read_module", side_effect=read):
+            cycle = nhanes_dsst.read_cycle(None, 2011, "G")
+        self.assertEqual(cycle.index.tolist(), [1, 4])
+        self.assertEqual(cycle.CFDDS.tolist(), [0, 62])
+        self.assertTrue(np.isnan(cycle.at[1, "BMXBMI"]))
+
     def test_fixed_layout_help_does_not_import_or_execute_curators(self):
         from contextlib import redirect_stdout
         from io import StringIO

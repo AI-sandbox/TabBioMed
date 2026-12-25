@@ -1,5 +1,5 @@
 {
-  "description": "Broader source families used in the current manuscript's dataset-dependence analysis. Shared-sample group names refer to shared_observation_groups.json. Other tasks are singletons.",
+  "description": "Broader source families used in the dataset-dependence analysis. Shared-sample group names refer to shared_observation_groups.json. Other tasks are singletons.",
   "families": {
     "1KG_HGDP": {"shared_sample_groups": ["1KG_HGDP"]},
     "Tahoe": {
@@ -22,6 +22,7 @@
     "MetabolomicsWorkbench": {"datasets": ["ST000369", "ST000496", "ST001000", "ST001047"]},
     "TabPFN-VOCS": {"datasets": ["Gum1_s", "Noc_s", "PT-Mush21"]},
     "Thyroid_Garavan": {"shared_sample_groups": ["Thyroid_Garavan"]},
+    "NHANES": {"shared_sample_groups": ["NHANES"]},
     "PEER": {"datasets": ["true_betalactamase_unique", "true_fluorescence", "true_melting_point"]},
     "scikit-feature": {"datasets": [
       "ALLAML", "CLL_SUB_111", "GLIOMA", "GLI_85", "Prostate_GE", "SMK_CAN_187", "TOX_171", "lung"

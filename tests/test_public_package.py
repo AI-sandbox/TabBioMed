@@ -27,8 +27,8 @@ class PublicPackage(unittest.TestCase):
 
     def test_catalog_scope_and_selected_collection_endpoints(self):
         names = dataset_names()
-        self.assertEqual(len(names), 99)
-        self.assertEqual(len(set(names)), 99)
+        self.assertEqual(len(names), 100)
+        self.assertEqual(len(set(names)), 100)
         self.assertEqual(
             {n for n in names if n.startswith("SIDER_")},
             {"SIDER_gastro", "SIDER_nervous"},

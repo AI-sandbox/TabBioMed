@@ -1,6 +1,6 @@
 # Datasets
 
-The [catalog](datasets.tsv) lists the 99 benchmark tasks, dimensions, source and raw curator. `tabbiomed/configs/datasets.json` defines their ordered scope and portable feature, target, metadata and split identities. Dataset licenses and original source terms remain attached to each task.
+The [catalog](datasets.tsv) lists the 100 benchmark tasks, dimensions, source and raw curator. `tabbiomed/configs/datasets.json` defines their ordered scope and portable feature, target, metadata and split identities. Dataset licenses and original source terms remain attached to each task.
 
 The pinned Hugging Face release is the authoritative input for benchmark evaluations. The loader verifies local copies against that release before evaluation. Download the released data with:
 
@@ -48,6 +48,7 @@ Install only the curation extras needed for a source, for example `uv pip instal
 | `rna` | Bioresponse ARFF, [released coding-variant CSV](https://huggingface.co/datasets/InstaDeepAI/genomics-long-range-benchmark/resolve/84cfc69322404818d28fb80921b54d8edc39d39e/variant_effect_pathogenic/vep_pathogenic_coding.csv) and indexed GRCh38 reference FASTA | `curation-genomics` |
 | `geo` | Five RNA-seq tasks from NCBI GEO. The curator downloads and verifies the expression matrices, annotations and sample metadata | none |
 | `metabric` | METABRIC expression and clinical archives. The curator can fetch pinned source files | none |
+| `nhanes-dsst` | CDC/NCHS NHANES 2011-2012 and 2013-2014. The curator can fetch the public XPT files with pinned checksums | none |
 | `diabetes`, `heart-disease`, `patientcare`, `iaccd`, `music`, `vitaldb` | Original released clinical CSV/text files with source column names | none |
 | `parkinson-speech` | UCI train_data.txt with original subject IDs | none |
 

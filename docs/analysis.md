@@ -64,7 +64,7 @@ recomputes rankings needs results for the full model roster in its analysis plan
 
 ## Improvability
 
-Run `tabbiomed analyze improvability` to reproduce the leaderboard's Default and Tuned comparison. The pinned release covers 99 datasets, 35 eligible models and 54 configurations. The command discovers registered models in the downloaded reports or local results. A model must support the task types and domains in the comparison. For example, GeneICL enters the Transcriptomics comparison when the plan contains only Transcriptomics datasets. The paper reproduction profile keeps its original roster and figures.
+Run `tabbiomed analyze improvability` to reproduce the leaderboard's Default and Tuned comparison. The pinned release covers 100 datasets, 35 eligible models and 54 configurations. The command discovers registered models in the downloaded reports or local results. A model must support the task types and domains in the comparison. For example, GeneICL enters the Transcriptomics comparison when the plan contains only Transcriptomics datasets. The paper reproduction profile keeps its original roster and figures.
 
 The command writes a ranked CSV and four figures in PNG and PDF under the Improvability output directory. Use `--output` to keep different comparisons in separate directories. The CSV includes both interval bounds, counts of imputed and timed datasets, median costs and a Pareto flag for each clock. The bar plot orders models by their better configuration. Hatching marks entries that needed RandomForest fallback on at least one dataset.
 
@@ -84,7 +84,7 @@ Training and inference times are in seconds per 1,000 training and test rows, re
 
 ## Comparisons
 
-The live plan covers 99 datasets. The paper profile retains the original 94 datasets and the 21-model all-task and 23-model classification comparisons. Its model scope, comparison groups, styles, table templates and entry-point mapping are packaged with the analysis module. Dataset identities come from the benchmark catalog.
+The live plan covers 100 datasets. The paper profile retains the original 94 datasets and the 21-model all-task and 23-model classification comparisons. Its model scope, comparison groups, styles, table templates and entry-point mapping are packaged with the analysis module. Dataset identities come from the benchmark catalog.
 
 Missing-result policies and Default fallback remain explicit in each analysis. The main Elo figure averages outer-CV metrics before comparisons and imputes missing entries with RF Default. Splitwise Elo and complete-case comparisons are available separately. Main analyses use Main evaluations. PCA compares `pca_500/` with Main, independently using Default when Tuned is unavailable. A100 substitution is limited to the dedicated A100 analysis. HPO analyses read the consolidated selections at 25, 50, 100 and 200 attempts.
 

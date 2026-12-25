@@ -1,0 +1,36 @@
+{
+  "source_sha256": {
+    "BIOPRO_G.xpt": "8c3a0b1bea79ff79c5600ad6a76c4206a7d689479f94ae81da6360058eda5d05",
+    "BIOPRO_H.xpt": "b114fde7fc46933e6b4e3f620b8e7b61ea5b46f82121c0dc05a7b8c1fbdd0548",
+    "BMX_G.xpt": "4814bfc3047ed400b9d43d285f8c3ea7c940ac6489404a9b699579715d158ec3",
+    "BMX_H.xpt": "fd5e9fc6e6aab0a4aee6e699f51497bbc9b62101f7f43aee924c473e38fd9442",
+    "CBC_G.xpt": "f5fd08c8f7564d73429579620f3dab4aec48cfdb0a908e450c0ea849d80589c0",
+    "CBC_H.xpt": "08f6fca4aacebacafb2b311c2edfc6897ad92f2c8f8dab14e18bf41acdc4ddee",
+    "CFQ_G.xpt": "086c0c5a1bcfe965671ec0ff1cd607d6924ce4ddee82610d21eea69bfbf353e7",
+    "CFQ_H.xpt": "f1120a0fb956bfb327dbd02a8a2ad2a37054fac38acd2a23ab5b4aca1eb3dabd",
+    "DEMO_G.xpt": "eaf0525d1952626885af3e935415a1f66ad62c18698080e7354789c125af252d",
+    "DEMO_H.xpt": "f8f0cbb3085a323d4cde22349b164878fea1e64dbc404e65b5815c7816b547d7",
+    "GHB_G.xpt": "8ff7cc95461fdfd47d2c9640b944a2bcd45926a3c0e64c98a09a4cef6c0f88d7",
+    "GHB_H.xpt": "0695894ad55ac96f315a8415401977b0856c402d16762115b534bcd5dfeae89e",
+    "HDL_G.xpt": "ffc060d394cc487f3206462fdfc77648bdbdd6e279bfc5dd8e9cbba3ccdcac4f",
+    "HDL_H.xpt": "d5aef1b9e9869d8124f7b2f81da38328827d06ea80d2f630f815a0ecd0c58a66",
+    "TCHOL_G.xpt": "08682d7bcee71c1a5c5d977ebfe5f55eda43354a4ff76b07c3fbb487075e0731",
+    "TCHOL_H.xpt": "0867a9d340dc84eec8dc1f08672e7ffd0a364b57a92533973c460acb4f52d643"
+  },
+  "predictors": {
+    "DEMO": ["RIDAGEYR", "RIAGENDR", "RIDRETH1", "DMDEDUC2", "INDFMPIR"],
+    "BMX": ["BMXBMI"],
+    "CBC": [
+      "LBXWBCSI", "LBXLYPCT", "LBXMOPCT", "LBXNEPCT", "LBXRBCSI", "LBXHGB", "LBXMCVSI",
+      "LBXMC", "LBXRDW", "LBXPLTSI", "LBXMPSI"
+    ],
+    "BIOPRO": [
+      "LBXSAL", "LBXSAPSI", "LBXSASSI", "LBXSATSI", "LBXSBU", "LBXSCA", "LBXSCR",
+      "LBXSGL", "LBXSGTSI", "LBXSIR", "LBXSKSI", "LBXSNASI", "LBXSPH", "LBXSTB",
+      "LBXSTP", "LBXSUA", "LBXSC3SI", "LBXSCLSI"
+    ],
+    "GHB": ["LBXGH"],
+    "HDL": ["LBDHDD"],
+    "TCHOL": ["LBXTC"]
+  }
+}
