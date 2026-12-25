@@ -150,7 +150,7 @@ class BaseModel(ABC):
     @classmethod
     @abstractmethod
     def supports_native_multioutput(cls) -> bool:
-        """Whether one estimator can fit a two-dimensional regression target."""
+        """Whether one estimator can fit a target matrix."""
         pass
 
     @classmethod
@@ -181,8 +181,10 @@ class BaseModel(ABC):
         y: np.ndarray,
         X_val: Union[None, np.ndarray] = None,
         y_val: Union[None, np.ndarray] = None,
+        *,
+        output_objective: str = "regression",
     ) -> Tuple[list, list]:
-        """Fit independent output models in fresh workers, sharing allocated CPUs.
+        """Fit independent models of the requested objective, one per output.
 
         GPU workers receive device assignments without passing CUDA tensors between processes.
         """
@@ -192,14 +194,14 @@ class BaseModel(ABC):
             n_gpus = torch.cuda.device_count()
             n_jobs = min(n_gpus, n_outputs)
             logger.info(
-                f"Multi-output regression: {n_outputs} outputs, {n_gpus} GPU(s) available "
+                f"Multi-output {output_objective}: {n_outputs} outputs, {n_gpus} GPU(s) available "
                 f"-> {n_jobs} parallel job(s) (round-robin GPU assignment)"
             )
         else:
             n_gpus = 0
             n_jobs = min(n_outputs, max(1, self.args.num_cpus))
             logger.info(
-                f"Multi-output regression: {n_outputs} outputs, no GPU "
+                f"Multi-output {output_objective}: {n_outputs} outputs, no GPU "
                 f"-> {n_jobs} parallel CPU jobs"
             )
 
@@ -211,8 +213,10 @@ class BaseModel(ABC):
                 args_i.gpu_ids = [i % n_gpus]
                 logger.debug(f"  Output {i + 1}/{n_outputs} -> cuda:{i % n_gpus}")
 
-            args_i.objective = "regression"
+            args_i.objective = output_objective
             args_i.num_outputs = 1
+            if output_objective == "classification":
+                args_i.num_classes = None
             per_output_args.append(args_i)
 
         self._output_models_ = Parallel(n_jobs=n_jobs, backend="loky", verbose=0)(
@@ -228,7 +232,7 @@ class BaseModel(ABC):
             for i in range(n_outputs)
         )
 
-        logger.info(f"Multi-output regression training complete ({n_outputs} models)")
+        logger.info(f"Multi-output {output_objective} training complete ({n_outputs} models)")
         return [], []
 
     def fit_multioutput(

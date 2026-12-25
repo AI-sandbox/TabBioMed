@@ -297,3 +297,30 @@ and input transfer. The prediction timer includes input and output transfer.
 .venv-tabsil/bin/hf download aiden-jeon/tabsil-1-5 config.json model.safetensors --revision v1.5
 tabbiomed run --model TabSil-1.5 --dataset pima_diabetes --gpu
 ```
+
+### Lattice
+
+Install with `uv pip install -e ".[lattice]"` in a separate environment with a
+CUDA build of PyTorch 2.9 or later. Select `Lattice` or `Lattice-tiny`. Both
+entries run Default-only with frozen checkpoints and use the combined training
+and validation rows as support. The wrappers pass categorical column indices
+and missing values through to the backend. The single-target estimators use
+eight members and adaptive inference batching.
+
+Both variants default to `use_lattice_mt=False`. For multi-output tasks,
+`BaseModel` fits one estimator per target using the selected variant's
+checkpoint. To fit all targets jointly, pass
+`{"use_lattice_mt": True}` to `Model.resolve_parameters` with `args`.
+Both wrappers then use the same 18M-parameter Lattice-MT checkpoint with
+eight members and `group_size=8`. This option has no effect on single-target tasks.
+
+Multi-output classification is available through the wrapper with
+`args.objective="classification"` and a two-dimensional target array. It
+returns a prediction matrix in target order and one probability matrix per
+target, with columns ordered by the corresponding `classes_` entry. The
+Lattice-MT checkpoint supports up to ten classes per target.
+
+The pinned Hugging Face checkpoints are listed in
+`tabbiomed/configs/model_checkpoints.json`. The Lattice code is Apache-2.0,
+the Lattice-MT distribution includes Apache-2.0, BSD-3-Clause and MIT code,
+and the weights are CC BY-NC 4.0.

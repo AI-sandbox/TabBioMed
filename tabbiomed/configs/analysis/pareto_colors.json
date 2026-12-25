@@ -6,6 +6,8 @@
   "Kumo-Tabular": "#006d63",
   "Kumo-Tabular-Medium": "#399688",
   "Kumo-Tabular-Small": "#75b9a5",
+  "Lattice": "#a64070",
+  "Lattice-tiny": "#ea8bb3",
   "KNN": "#c21875",
   "LassoModel": "#ee1401",
   "LightGBM": "#5a0020",
